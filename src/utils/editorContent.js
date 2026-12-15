@@ -12,10 +12,14 @@ export function cloneTranslatableValue(value) {
   return value;
 }
 
-function setNestedValue(target, pathSegments, value) {
+function validatePath(pathSegments) {
   if (pathSegments.some((part) => ["__proto__", "constructor", "prototype"].includes(part))) {
     throw new TypeError("Invalid editor key");
   }
+}
+
+function setNestedValue(target, pathSegments, value) {
+  validatePath(pathSegments);
   let cursor = target;
 
   pathSegments.forEach((segment, index) => {
@@ -40,10 +44,30 @@ function setNestedValue(target, pathSegments, value) {
   });
 }
 
-export function buildContentJsonFromDraft(entries, namespace) {
+// i18next cannot descend through scalar values from older translations.
+// Create missing branches before updating the live preview, including array gaps.
+export function updateEditorResource(i18n, language, namespace, key, value) {
+  const segments = key.split(".");
+  validatePath(segments);
+  let cursor = i18n.getResourceBundle(language, namespace);
+  for (let i = 0; i < segments.length - 1; i++) {
+    const part = segments[i];
+    cursor = cursor && Object.hasOwn(cursor, part) ? cursor[part] : undefined;
+    if (cursor === null || typeof cursor !== "object") {
+      cursor = /^\d+$/.test(segments[i + 1]) ? [] : {};
+      i18n.addResource(language, namespace, segments.slice(0, i + 1).join("."), cursor);
+    }
+  }
+  i18n.addResource(language, namespace, key, cloneTranslatableValue(value));
+}
+
+export function buildContentJsonFromDraft(entries, namespace, draft = {}) {
   const content = {};
 
-  Object.entries(entries).forEach(([compositeKey, value]) => {
+  // A replacement list supersedes its saved rows. Explicit edits to individual
+  // cells must then win regardless of the order in which the user typed them.
+  const changes = Object.entries(draft).sort(([a], [b]) => a.split(".").length - b.split(".").length);
+  [...Object.entries(entries), ...changes].forEach(([compositeKey, value]) => {
     const prefix = `${namespace}.`;
     if (!String(compositeKey).startsWith(prefix)) return;
     const localKey = compositeKey.slice(prefix.length);

@@ -1,4 +1,4 @@
-import { buildContentJsonFromDraft, cloneTranslatableValue } from "../utils/editorContent.js";
+import { buildContentJsonFromDraft, updateEditorResource } from "../utils/editorContent.js";
 import { reportError } from "../utils/errorLogging.js";
 import React, { useMemo, useRef, useState } from "react";
 import { Button, Stack } from "@mui/material";
@@ -33,6 +33,7 @@ function isFlatOverrideMap(value) {
 
 function flattenToDotMap(value, prefix = "", output = {}) {
   if (Array.isArray(value)) {
+    if (prefix && !value.length) output[prefix] = [];
     value.forEach((item, index) => {
       const nextKey = prefix ? `${prefix}.${index}` : String(index);
       flattenToDotMap(item, nextKey, output);
@@ -41,6 +42,7 @@ function flattenToDotMap(value, prefix = "", output = {}) {
   }
 
   if (value && typeof value === "object") {
+    if (prefix && !Object.keys(value).length) output[prefix] = {};
     Object.entries(value).forEach(([key, inner]) => {
       const nextKey = prefix ? `${prefix}.${key}` : key;
       flattenToDotMap(inner, nextKey, output);
@@ -172,13 +174,13 @@ export function EditorialEditorProvider({ children }) {
     [location.pathname],
   );
 
-  const { data: cmsPage } = useGetCmsPageByRouteLangQuery({
+  const { currentData: cmsPage } = useGetCmsPageByRouteLangQuery({
     path: currentRoute,
     lang: currentLanguage,
   }, {
     skip: !isAuthenticated || !isInlineEditing,
   });
-  const { data: globalCmsPage } = useGetCmsPageByRouteLangQuery(
+  const { currentData: globalCmsPage } = useGetCmsPageByRouteLangQuery(
     {
       path: "/global",
       lang: currentLanguage,
@@ -246,7 +248,7 @@ export function EditorialEditorProvider({ children }) {
       currentLangMap[compositeKey] = value;
     });
 
-    const signature = JSON.stringify(currentLangMap);
+    const signature = JSON.stringify([currentLanguage, currentLangMap]);
     if (signature === lastAppliedSignatureRef.current) return;
 
     let appliedAny = false;
@@ -255,14 +257,7 @@ export function EditorialEditorProvider({ children }) {
       if (firstDot <= 0) return;
       const ns = compositeKey.slice(0, firstDot);
       const key = compositeKey.slice(firstDot + 1);
-      i18n.addResource(
-        currentLanguage,
-        ns,
-        key,
-        cloneTranslatableValue(value),
-        true,
-        true,
-      );
+      updateEditorResource(i18n, currentLanguage, ns, key, value);
       appliedAny = true;
     });
 
@@ -339,9 +334,7 @@ export function EditorialEditorProvider({ children }) {
           }
         });
 
-        Object.assign(mergedEntries, pathDraft);
-
-        const content_json = buildContentJsonFromDraft(mergedEntries, namespace);
+        const content_json = buildContentJsonFromDraft(mergedEntries, namespace, pathDraft);
 
         if (
           pageData?.id &&
@@ -382,14 +375,7 @@ export function EditorialEditorProvider({ children }) {
     if (firstDot <= 0) return;
     const ns = compositeKey.slice(0, firstDot);
     const key = compositeKey.slice(firstDot + 1);
-    i18n.addResource(
-      currentLanguage,
-      ns,
-      key,
-      cloneTranslatableValue(value),
-      true,
-      true,
-    );
+    updateEditorResource(i18n, currentLanguage, ns, key, value);
   };
 
   const getInlineValue = (compositeKey, fallbackValue) => {

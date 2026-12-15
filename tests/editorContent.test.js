@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildContentJsonFromDraft } from "../src/utils/editorContent.js";
+import i18next from "i18next";
+import { buildContentJsonFromDraft, updateEditorResource } from "../src/utils/editorContent.js";
 
 const entries = {
   "home.uvod": "Úvod",
@@ -55,4 +56,34 @@ test("a nested edit can replace an old plain string", () => {
     "home",
   );
   assert.deepEqual(page.stats, [{ value: "1 km" }]);
+});
+
+test("editing a price and adding a row keeps both changes in either order", () => {
+  const original = { "cenik.rooms.items.0.price": "100" };
+  const draft = {
+    "cenik.rooms.items": [{ price: "100" }, { price: "200" }],
+    "cenik.rooms.items.0.price": "150",
+  };
+  for (const changes of [draft, Object.fromEntries(Object.entries(draft).reverse())]) {
+    const page = buildContentJsonFromDraft(original, "cenik", changes);
+    assert.deepEqual(page.rooms.items, [{ price: "150" }, { price: "200" }]);
+  }
+});
+
+test("replacing a package list does not restore deleted entries", () => {
+  const page = buildContentJsonFromDraft(
+    { "balicky.packagesOrder.0": "b1", "balicky.packagesOrder.1": "b2" },
+    "balicky",
+    { "balicky.packagesOrder": ["b1"] },
+  );
+  assert.deepEqual(page.packagesOrder, ["b1"]);
+});
+
+test("live translation preview handles missing, numeric and boolean parents", async () => {
+  for (const old of [null, 1, true, "previous"]) {
+    const i18n = i18next.createInstance();
+    await i18n.init({ lng: "cs", resources: { cs: { home: { stats: [old, { label: "Keep" }] } } } });
+    updateEditorResource(i18n, "cs", "home", "stats.0.label", "Changed");
+    assert.deepEqual(i18n.getResourceBundle("cs", "home").stats, [{ label: "Changed" }, { label: "Keep" }]);
+  }
 });
