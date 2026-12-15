@@ -1,3 +1,4 @@
+import { errorMiddleware } from "../utils/errorLogging.js";
 import { configureStore } from "@reduxjs/toolkit";
 import { apiApi } from "./api/apiApi";
 import { authApi } from "./api/authApi";
@@ -50,6 +51,7 @@ export const store = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
       .concat(
+        errorMiddleware,
         apiApi.middleware,
         authApi.middleware,
         roomsApi.middleware,

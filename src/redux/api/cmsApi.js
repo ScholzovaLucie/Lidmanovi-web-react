@@ -12,7 +12,8 @@ export const cmsApi = createApi({
         params: { path, lang },
       }),
       transformResponse: (payload) => {
-        const items = Array.isArray(payload) ? payload : payload?.results || [];
+        const items = Array.isArray(payload) ? payload : payload?.results;
+        if (!Array.isArray(items)) throw new TypeError("Invalid CMS page response");
         return items[0] || null;
       },
       providesTags: (result, error, { path }) => [

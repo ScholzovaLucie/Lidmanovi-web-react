@@ -1,3 +1,4 @@
+import { installErrorLogging } from "./utils/errorLogging.js";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { StyledEngineProvider, CssBaseline } from "@mui/material";
@@ -12,6 +13,7 @@ import "./fonts.css";
 import { AppContextProvider } from "./context/AppContextProvider.jsx";
 import { SnackbarProvider } from "notistack";
 
+installErrorLogging();
 const theme = createAppTheme();
 
 createRoot(document.getElementById("root")).render(

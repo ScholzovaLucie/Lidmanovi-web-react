@@ -1,7 +1,6 @@
 import { Stack, Typography, TextField, Button, Box } from "@mui/material";
 import { Save } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
-import { useSnackbar } from "notistack";
 import { useEditorialEditor } from "../../../../context/editorialEditorContext";
 import { navConfig, langOptions } from "../../../../components/headerConfig";
 
@@ -19,29 +18,12 @@ function flattenNavKeys(items) {
 }
 
 export default function MenuSection() {
-  const { enqueueSnackbar } = useSnackbar();
   const { t, i18n } = useTranslation("global");
   const { getInlineValue, setInlineValue, saveInlineChanges, isSaving } =
     useEditorialEditor();
   const activeLang = String(i18n.resolvedLanguage || i18n.language || "cs").split("-")[0];
 
   const items = flattenNavKeys(navConfig);
-
-  const handleSave = async () => {
-    try {
-      await saveInlineChanges();
-      enqueueSnackbar("Menu bylo uloženo", {
-        variant: "success",
-        autoHideDuration: 3000,
-      });
-    } catch (err) {
-      console.error("Chyba při ukládání menu:", err);
-      enqueueSnackbar("Chyba při ukládání menu", {
-        variant: "error",
-        autoHideDuration: 5000,
-      });
-    }
-  };
 
   return (
     <Stack p={{ md: 3 }} spacing={2}>
@@ -58,6 +40,7 @@ export default function MenuSection() {
       <Stack direction="row" spacing={1}>
         {langOptions.map(({ code, label }) => (
           <Button
+            disabled={isSaving}
             key={code}
             onClick={() => i18n.changeLanguage(code)}
             variant={activeLang === code ? "contained" : "outlined"}
@@ -74,6 +57,7 @@ export default function MenuSection() {
           const compositeKey = `${NS}.${i18nKey}`;
           return (
             <TextField
+              disabled={isSaving}
               key={i18nKey}
               label={i18nKey}
               value={getInlineValue(compositeKey, t(i18nKey, { defaultValue: fallback }))}
@@ -90,7 +74,7 @@ export default function MenuSection() {
         <Button
           variant="contained"
           startIcon={<Save />}
-          onClick={handleSave}
+          onClick={saveInlineChanges}
           disabled={isSaving}
         >
           {isSaving ? "Ukládání..." : "Uložit"}

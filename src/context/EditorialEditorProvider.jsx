@@ -1,13 +1,16 @@
+import { reportError } from "../utils/errorLogging.js";
 import React, { useMemo, useRef, useState } from "react";
 import { Button, Stack } from "@mui/material";
 import SaveIcon from "@mui/icons-material/Save";
 import CloseIcon from "@mui/icons-material/Close";
 import BorderColorIcon from "@mui/icons-material/BorderColor";
+import { useDispatch } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { useAuth } from "../hooks/useAuth";
 import {
+  cmsApi,
   useGetCmsPageByRouteLangQuery,
   useUpsertCmsPageMutation,
   useUpsertCmsPageTranslationMutation,
@@ -207,9 +210,10 @@ export function EditorialEditorProvider({ children }) {
   const { i18n } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
   const { isAuthenticated } = useAuth();
-  const [upsertCmsPage, { isLoading: isSaving }] = useUpsertCmsPageMutation();
-  const [upsertCmsPageTranslation, { isLoading: isSavingTranslation }] =
-    useUpsertCmsPageTranslationMutation();
+  const dispatch = useDispatch();
+  const [isSaving, setIsSaving] = useState(false);
+  const [upsertCmsPage] = useUpsertCmsPageMutation();
+  const [upsertCmsPageTranslation] = useUpsertCmsPageTranslationMutation();
 
   const currentLanguage = String(i18n.resolvedLanguage || i18n.language || "cs").split("-")[0];
   const currentRoute = resolveCmsPathFromPath(location.pathname);
@@ -352,15 +356,30 @@ export function EditorialEditorProvider({ children }) {
       });
     });
 
+    // A CMS write replaces the entire document. The admin menu can save even
+    // when the inline editor's read queries are skipped. Read all targets first.
+    const pages = await Promise.all(
+      Array.from(payloadsByPath, async ([cmsPath, pathDraft]) => {
+        const pageData = await dispatch(
+          cmsApi.endpoints.getCmsPageByRouteLang.initiate(
+            { path: cmsPath, lang: currentLanguage },
+            { subscribe: false, forceRefetch: true },
+          ),
+        ).unwrap();
+        return { cmsPath, pathDraft, pageData };
+      }),
+    );
+
     await Promise.all(
-      Array.from(payloadsByPath.entries()).map(async ([cmsPath, pathDraft]) => {
-        const pageData = cmsPath === "/global" ? globalCmsPage : cmsPage;
-        const translationSource =
-          cmsPath === "/global" ? globalTranslationMap : routeTranslationMap;
-        const namespace =
-          cmsPath === "/global"
-            ? "global"
-            : namespaces.find((item) => item !== "global") || "global";
+      pages.map(async ({ cmsPath, pathDraft, pageData }) => {
+        const namespace = Object.keys(pathDraft)[0].split(".")[0];
+        const translationSource = normalizeTranslations(
+          pageData?.content_json,
+          pageData?.content_i18n,
+          cmsPath,
+          currentLanguage,
+          [namespace],
+        );
         const mergedEntries = {};
 
         Object.entries(translationSource || {}).forEach(([compositeKey, langMap]) => {
@@ -446,39 +465,45 @@ export function EditorialEditorProvider({ children }) {
   };
 
   const saveInlineChanges = async () => {
+    if (isSaving) return;
+    setIsSaving(true);
     try {
       await savePayload(inlineDraft);
       enqueueSnackbar("Inline změny byly uloženy.", { variant: "success" });
       setIsInlineEditing(false);
       setInlineDraft({});
     } catch (error) {
-      enqueueSnackbar("Inline uložení se nezdařilo.", { variant: "error" });
+      const id = reportError("editor.saveInlineChanges", error, { cms: currentRoute, lang: currentLanguage });
+      const status = error?.originalStatus ?? error?.status;
+      const reason = {
+        400: "Zkontrolujte zadané údaje.",
+        401: "Přihlaste se znovu.",
+        403: "Zkontrolujte oprávnění k úpravám.",
+        413: "Obsah je příliš velký.",
+        429: "Zkuste to za chvíli.",
+        FETCH_ERROR: "Zkontrolujte připojení.",
+      }[status] || "";
+      enqueueSnackbar(`Uložení se nezdařilo. ${reason} (ID ${id})`, {
+        variant: "error",
+        autoHideDuration: 15000,
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const contextValue = useMemo(
-    () => ({
-      isAuthenticated,
-      isInlineEditing,
-      startInlineEditing,
-      stopInlineEditing,
-      getInlineValue,
-      listContentKeys,
-      setInlineValue,
-      saveInlineChanges,
-      isSaving: isSaving || isSavingTranslation,
-      entryTypeMap,
-    }),
-    [
-      isAuthenticated,
-      isInlineEditing,
-      isSaving,
-      isSavingTranslation,
-      inlineDraft,
-      translationMap,
-      entryTypeMap,
-    ],
-  );
+  const contextValue = {
+    isAuthenticated,
+    isInlineEditing,
+    startInlineEditing,
+    stopInlineEditing,
+    getInlineValue,
+    listContentKeys,
+    setInlineValue,
+    saveInlineChanges,
+    isSaving,
+    entryTypeMap,
+  };
 
   return (
     <EditorialEditorContext.Provider value={contextValue}>

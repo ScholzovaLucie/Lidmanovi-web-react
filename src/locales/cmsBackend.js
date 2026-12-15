@@ -1,3 +1,4 @@
+import { reportError } from "../utils/errorLogging.js";
 import { apiBase } from "../utils/resolveMediaUrl.js";
 // Custom i18next backend — loads translations from the CMS API.
 // Each namespace maps to a CMS path; language is passed as ?lang= param.
@@ -26,10 +27,17 @@ function buildUrl(baseUrl, route, lang) {
 function fetchTranslations(baseUrl, route, language) {
   const url = buildUrl(baseUrl, route, language);
   return fetch(url)
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((r) => {
+      if (!r.ok) throw { status: r.status, requestId: r.headers.get("X-Request-ID") };
+      return r.json();
+    })
     .then((data) => {
       const payload = Array.isArray(data) ? data[0] : Array.isArray(data?.results) ? data.results[0] : data;
       return payload?.content_json ?? {};
+    })
+    .catch((error) => {
+      reportError("cms.load", error, { cms: route, lang: language, requestId: error?.requestId });
+      throw error;
     });
 }
 
