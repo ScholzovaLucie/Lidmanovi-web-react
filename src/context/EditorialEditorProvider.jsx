@@ -1,3 +1,4 @@
+import { buildContentJsonFromDraft, cloneTranslatableValue } from "../utils/editorContent.js";
 import { reportError } from "../utils/errorLogging.js";
 import React, { useMemo, useRef, useState } from "react";
 import { Button, Stack } from "@mui/material";
@@ -144,57 +145,6 @@ function pickLanguageValue(langMap, language, fallbackLanguage = null) {
     return langMap[fallbackLanguage];
   }
   return undefined;
-}
-
-function cloneTranslatableValue(value) {
-  if (Array.isArray(value)) {
-    return value.map((item) => cloneTranslatableValue(item));
-  }
-
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, inner]) => [key, cloneTranslatableValue(inner)]),
-    );
-  }
-
-  return value;
-}
-
-function setNestedValue(target, pathSegments, value) {
-  let cursor = target;
-
-  pathSegments.forEach((segment, index) => {
-    const isLast = index === pathSegments.length - 1;
-    const nextSegment = pathSegments[index + 1];
-    const nextIsIndex = /^\d+$/.test(String(nextSegment));
-    const currentIsIndex = /^\d+$/.test(String(segment));
-    const key = currentIsIndex ? Number(segment) : segment;
-
-    if (isLast) {
-      cursor[key] = cloneTranslatableValue(value);
-      return;
-    }
-
-    if (cursor[key] === undefined) {
-      cursor[key] = nextIsIndex ? [] : {};
-    }
-
-    cursor = cursor[key];
-  });
-}
-
-function buildContentJsonFromDraft(entries, namespace) {
-  const content = {};
-
-  Object.entries(entries).forEach(([compositeKey, value]) => {
-    const prefix = `${namespace}.`;
-    if (!String(compositeKey).startsWith(prefix)) return;
-    const localKey = compositeKey.slice(prefix.length);
-    if (!localKey) return;
-    setNestedValue(content, localKey.split("."), value);
-  });
-
-  return content;
 }
 
 export function EditorialEditorProvider({ children }) {

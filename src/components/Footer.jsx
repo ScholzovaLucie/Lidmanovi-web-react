@@ -3,7 +3,8 @@ import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { translations_global } from "../locales/translations_global.js";
 import { useNavigate } from "react-router-dom";
 import { useModal } from "../hooks/useModal";
 import { LoginModal } from "./LoginModal";
@@ -12,7 +13,7 @@ import { useGoogleRating } from "../hooks/useGoogleRating.js";
 import { formatGoogleRating, GOOGLE_REVIEW_URL } from "../utils/googleRating.js";
 
 export default function Footer() {
-  const { t } = useTranslation(["global", "kontakt"]);
+  const { t, i18n } = useTranslation(["global", "kontakt"]);
   const loginModal = useModal();
   const { isAuthenticated, logout } = useAuth();
   const googleRating = useGoogleRating();
@@ -131,6 +132,31 @@ export default function Footer() {
               )}
             </Stack>
           </Stack>
+          <Typography
+            sx={{
+              mt: 3,
+              pt: 2,
+              borderTop: "1px solid #c7b89f40",
+              textAlign: "center",
+              color: "#c7b89f",
+              fontSize: "0.875rem",
+            }}
+          >
+            <Trans
+              t={t}
+              i18nKey="footer.creator"
+              defaults={(translations_global[i18n.language] ?? translations_global.cs).footer.creator}
+              components={{
+                creator: (
+                  <Box
+                    component="a"
+                    href="https://www.s-weby.cz"
+                    sx={{ color: "#fffaf0", textDecoration: "underline", textUnderlineOffset: "3px" }}
+                  />
+                ),
+              }}
+            />
+          </Typography>
         </Container>
       </Box>
 

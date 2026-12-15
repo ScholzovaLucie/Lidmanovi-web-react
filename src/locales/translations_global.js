@@ -26,6 +26,7 @@ export const translations_global = {
       admin: "Admin",
     },
     footer: {
+      creator: "Web vytvořili <creator>S-weby</creator> ve spolupráci s Ing. Lukášem Bajerem.",
       copyright: "© {{year}} Lidmanovi",
       brand: "Penzion U Lidmanů",
       tagline: "Ubytování, restaurace a svatby v Machovské Lhotě.",
@@ -69,6 +70,7 @@ export const translations_global = {
       admin: "Admin",
     },
     footer: {
+      creator: "Website by <creator>S-weby</creator> in collaboration with Ing. Lukáš Bajer.",
       copyright: "© {{year}} Lidmanovi",
       brand: "Penzion U Lidmanů",
       tagline: "Accommodation, restaurant and weddings in Machovska Lhota.",
@@ -112,6 +114,7 @@ export const translations_global = {
       admin: "Admin",
     },
     footer: {
+      creator: "Website von <creator>S-weby</creator> in Zusammenarbeit mit Ing. Lukáš Bajer.",
       copyright: "© {{year}} Lidmanovi",
       brand: "Penzion U Lidmanů",
       tagline: "Unterkunft, Restaurant und Hochzeiten in Machovska Lhota.",
@@ -155,6 +158,7 @@ export const translations_global = {
       admin: "Admin",
     },
     footer: {
+      creator: "Stronę stworzył zespół <creator>S-weby</creator> we współpracy z inż. Lukášem Bajerem.",
       copyright: "© {{year}} Lidmanovi",
       brand: "Penzion U Lidmanů",
       tagline: "Noclegi, restauracja i wesela w Machovskiej Lhocie.",
