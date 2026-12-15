@@ -1,17 +1,14 @@
 import React from "react";
-import {
-  ButtonBase,
-  Typography,
-  Box,
-} from "@mui/material";
+import { ButtonBase, Typography, Box } from "@mui/material";
 import { useSelector } from "react-redux";
 import { selectIsAuthenticated } from "../redux/slices/app/appSlice";
 
-export default function PackageCard({ title, titleNode, image, onClick, index }) {
+export default function PackageCard({ title, titleNode, summary, image, onClick, index }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
 
   return (
     <ButtonBase
+      component="div"
       onClick={onClick}
       sx={{
         position: "relative",
@@ -23,8 +20,7 @@ export default function PackageCard({ title, titleNode, image, onClick, index })
         borderColor: isAuthenticated ? "secondary.main" : "#dfd4c4",
         backgroundColor: "background.paper",
         overflow: "hidden",
-        transition:
-          "transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease",
+        transition: "transform 140ms ease, box-shadow 180ms ease, border-color 180ms ease",
         boxShadow: "none",
         outline: isAuthenticated ? "1px dashed" : "none",
         outlineColor: isAuthenticated ? "secondary.main" : "transparent",
@@ -66,12 +62,15 @@ export default function PackageCard({ title, titleNode, image, onClick, index })
         }}
       >
         <Box
+          component={image ? "img" : "div"}
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
           sx={{
             width: "100%",
             aspectRatio: "16 / 10",
-            backgroundImage: `url(${image})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            objectFit: "cover",
             position: "relative",
           }}
         />
@@ -83,11 +82,7 @@ export default function PackageCard({ title, titleNode, image, onClick, index })
           }}
         >
           {index != null && (
-            <Typography
-              sx={{ display: "none" }}
-            >
-              {String(index + 1).padStart(2, "0")}
-            </Typography>
+            <Typography sx={{ display: "none" }}>{String(index + 1).padStart(2, "0")}</Typography>
           )}
           {titleNode || (
             <Typography
@@ -105,6 +100,7 @@ export default function PackageCard({ title, titleNode, image, onClick, index })
               {title}
             </Typography>
           )}
+          {summary}
         </Box>
       </Box>
     </ButtonBase>

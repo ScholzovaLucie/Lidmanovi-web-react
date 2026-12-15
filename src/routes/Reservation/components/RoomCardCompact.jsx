@@ -1,3 +1,4 @@
+import { usePhotoSequence } from "../../../hooks/usePhotoSequence.js";
 import { IconButton, Stack, Typography } from "@mui/material";
 import { AppCardCustomizable } from "../../../components/containers/AppCard";
 import { useDispatch } from "react-redux";
@@ -7,9 +8,9 @@ import { useTranslation } from "react-i18next";
 import { useReservationContext } from "../context/ReservationContext";
 import { RemoveRoomDialog } from "./RemoveRoomDialog";
 import { useState } from "react";
-import { roomsApi } from "../../../redux/api/roomsApi";
 
 export function RoomCartCompactCard({ room }) {
+  const { urls, alts } = usePhotoSequence(`pokoj-${room.id}`);
   const { t } = useTranslation("rezervace");
   const dispatch = useDispatch();
   const { step, setStep } = useReservationContext();
@@ -32,24 +33,21 @@ export function RoomCartCompactCard({ room }) {
 
   return (
     <AppCardCustomizable>
-      <img
-         src="https://www.thespruce.com/thmb/Afg3IVBq0tV-7DHBME5woSNCZxQ=/750x0/filters:no_upscale():max_bytes(150000):strip_icc():format(webp)/put-together-a-perfect-guest-room-1976987-hero-223e3e8f697e4b13b62ad4fe898d492d.jpg"
-         alt="Room"
-         loading="lazy"
-         decoding="async"
-        style={{
-          width: "100%",
-          borderTopLeftRadius: 8,
-          borderTopRightRadius: 8,
-        }}
-      />
+      {urls.length > 0 && (
+        <img
+          src={urls[0]}
+          alt={alts[0] || room.name}
+          loading="lazy"
+          decoding="async"
+          style={{
+            width: "100%",
+            borderTopLeftRadius: 8,
+            borderTopRightRadius: 8,
+          }}
+        />
+      )}
 
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        p={1.5}
-      >
+      <Stack direction="row" alignItems="center" justifyContent="space-between" p={1.5}>
         <Stack spacing={0.5} minWidth={0} alignItems={"start"}>
           <Typography fontWeight="bold" lineHeight="20px">
             {room.name}
@@ -67,12 +65,7 @@ export function RoomCartCompactCard({ room }) {
           </Typography>
         </Stack>
 
-        <IconButton
-          variant="filled"
-          size="small"
-          onClick={handleRemoveClick}
-          color="error"
-        >
+        <IconButton variant="filled" size="small" onClick={handleRemoveClick} color="error">
           <DeleteIconOutline />
         </IconButton>
       </Stack>

@@ -1,13 +1,10 @@
+import { apiBase } from "../utils/resolveMediaUrl.js";
 import { fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { setTokens, clearAuth } from "./slices/app/appSlice";
-import {
-  storeTokens,
-  clearTokens,
-  getStoredTokens,
-} from "../utils/cookieUtils";
+import { storeTokens, clearTokens, getStoredTokens } from "../utils/cookieUtils";
 import { withLanguageHeader } from "./api/language";
 
-const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const baseUrl = apiBase || "/";
 
 // Simple baseQuery without authentication
 export const baseQuery = fetchBaseQuery({
@@ -46,7 +43,7 @@ export const baseQueryWithReauth = async (args, api, extraOptions) => {
           body: { refresh: tokens.refresh },
         },
         api,
-        extraOptions
+        extraOptions,
       );
 
       if (refreshResult.data?.access) {

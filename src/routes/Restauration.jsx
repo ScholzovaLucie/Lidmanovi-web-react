@@ -23,26 +23,15 @@ const OPENING_HOURS_DAYS = ["fri", "sat", "sun"];
 export default function Restauration() {
   const { t } = useTranslation("restaurace");
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const asset = (path) =>
-    `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
   const editableAreaSx = {
     "& > .MuiBox-root": {
       borderColor: "secondary.main",
       backgroundColor: "rgba(255,253,248,0.84)",
     },
   };
-  const { urls: introSlides } = usePhotoSequence("restaurace-uvod", [
-    "/restaurace/restaurace2.webp",
-    "/restaurace/restaurace3.webp",
-    "/restaurace/restaurace4.webp",
-    "/restaurace/restaurace5.webp",
-  ]);
-  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("restaurace-tile-1", [
-    asset("galerie/exterier/012_HZ6_3793_Penzion_U_Lidmanu.webp"),
-  ]);
-  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("restaurace-tile-2", [
-    asset("galerie/interier/088_HZ6_3958_Penzion_U_Lidmanu.webp"),
-  ]);
+  const { urls: introSlides } = usePhotoSequence("restaurace-uvod", { size: "banner" });
+  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("restaurace-tile-1");
+  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("restaurace-tile-2");
 
   const renderOpeningHoursDays = (season) => (
     <Box
@@ -85,7 +74,7 @@ export default function Restauration() {
               ns="restaurace"
               i18nKey="eyebrow"
               align="center"
-              fallback={t("pageTitle")}
+              fallback="Machovská Lhota"
               sx={{
                 mb: 1.2,
                 color: "rgba(255,250,240,0.86)",
@@ -113,13 +102,13 @@ export default function Restauration() {
           }
           slides={introSlides}
         />
-        <PhotoEditBadge location="restaurace-uvod" singlePhoto={false} sx={{ top: 16, right: 16, zIndex: 10 }} />
+        <PhotoEditBadge
+          location="restaurace-uvod"
+          singlePhoto={false}
+          sx={{ top: 16, right: 16, zIndex: 10 }}
+        />
       </Box>
-      <Container
-        maxWidth="lg"
-        sx={{ py: { xs: 5, md: 7 } }}
-        id="oteviraciDoba"
-      >
+      <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }} id="oteviraciDoba">
         <Box
           sx={{
             display: "grid",
@@ -131,7 +120,8 @@ export default function Restauration() {
           <Box sx={{ pt: { md: 0.5 }, ...editableAreaSx }}>
             <EditableTranslationText
               ns="restaurace"
-              i18nKey="pageTitle"
+              i18nKey="tiles.0.alt"
+              fallback="Česká kuchyně a domácí moučníky"
               variant="h2"
               sx={{ mb: 2 }}
             />
@@ -197,19 +187,32 @@ export default function Restauration() {
             <EditableTranslationText
               ns="restaurace"
               i18nKey="openingHours.heading"
+              component="h2"
               variant="subtitle1"
               sx={{ fontWeight: 700, mb: 2.5, color: "text.secondary" }}
             />
 
             <Box sx={{ mb: 3 }}>
-              <EditableTranslationText ns="restaurace" i18nKey="openingHours.summer.season" variant="h5" sx={{ fontWeight: 400, mb: 1 }} />
+              <EditableTranslationText
+                ns="restaurace"
+                i18nKey="openingHours.summer.season"
+                component="h3"
+                variant="h5"
+                sx={{ fontWeight: 400, mb: 1 }}
+              />
               {renderOpeningHoursDays("summer")}
             </Box>
 
             <Divider sx={{ my: 2 }} />
 
             <Box>
-              <EditableTranslationText ns="restaurace" i18nKey="openingHours.winter.season" variant="h5" sx={{ fontWeight: 400, mb: 1 }} />
+              <EditableTranslationText
+                ns="restaurace"
+                i18nKey="openingHours.winter.season"
+                component="h3"
+                variant="h5"
+                sx={{ fontWeight: 400, mb: 1 }}
+              />
               {renderOpeningHoursDays("winter")}
             </Box>
           </Paper>

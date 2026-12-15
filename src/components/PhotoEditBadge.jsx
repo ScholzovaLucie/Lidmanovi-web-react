@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Chip, IconButton } from "@mui/material";
 import { Edit, Collections } from "@mui/icons-material";
 import { useEditorialEditor } from "../context/editorialEditorContext";
 import { useGetPhotoPlacementsQuery } from "../redux/api/galleryApi";
-import PhotoPickerDialog from "./PhotoPickerDialog";
+const PhotoPickerDialog = lazy(() => import("./PhotoPickerDialog"));
 
 const LOCATION_PAGE_SIZE = 100;
 
@@ -17,9 +17,7 @@ export default function PhotoEditBadge({
 }) {
   const { isAuthenticated, isInlineEditing } = useEditorialEditor();
   const [open, setOpen] = useState(false);
-  const showEditUi = requireInlineEditing
-    ? isAuthenticated && isInlineEditing
-    : isAuthenticated;
+  const showEditUi = requireInlineEditing ? isAuthenticated && isInlineEditing : isAuthenticated;
 
   const { data } = useGetPhotoPlacementsQuery(
     { location, page: 1, pageSize: LOCATION_PAGE_SIZE },
@@ -29,8 +27,7 @@ export default function PhotoEditBadge({
 
   if (!showEditUi) return null;
 
-  const tooltip =
-    label || (singlePhoto ? `Změnit fotku (${location})` : `Spravovat fotky (${location})`);
+  const tooltip = label || (singlePhoto ? `Změnit fotku (${location})` : `Spravovat fotky (${location})`);
   const icon = singlePhoto ? <Edit fontSize="small" /> : <Collections fontSize="small" />;
   const accentColor = singlePhoto ? "secondary" : "primary";
   const handleOpen = (e) => {
@@ -87,13 +84,17 @@ export default function PhotoEditBadge({
           {icon}
         </IconButton>
       )}
-      <PhotoPickerDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        location={location}
-        existingPlacements={placements}
-        singlePhoto={singlePhoto}
-      />
+      {open && (
+        <Suspense fallback={null}>
+          <PhotoPickerDialog
+            open={open}
+            onClose={() => setOpen(false)}
+            location={location}
+            existingPlacements={placements}
+            singlePhoto={singlePhoto}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -1,9 +1,5 @@
 import React from "react";
-import {
-  Box,
-  Button,
-  Container,
-} from "@mui/material";
+import { Box, Button, Container } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useTranslation } from "react-i18next";
 import EditableTranslationText from "../components/EditableTranslationText";
@@ -13,45 +9,23 @@ import { useEditorialEditor } from "../context/editorialEditorContext";
 
 export default function PriceList() {
   const { t } = useTranslation("cenik");
-  const {
-    isAuthenticated,
-    isInlineEditing,
-    getInlineValue,
-    setInlineValue,
-  } = useEditorialEditor();
-  const asset = (path) =>
-    `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
-  const { urls: bannerUrls } = usePhotoSequence("cenik-banner", [
-    asset("/galerie/pokoje/039_HZ6_3852_Penzion_U_Lidmanu.webp"),
-  ]);
+  const { isAuthenticated, isInlineEditing, getInlineValue, setInlineValue } = useEditorialEditor();
+  const { urls: bannerUrls } = usePhotoSequence("cenik-banner", { size: "banner" });
 
-  const roomsItems = getInlineValue(
-    "cenik.rooms.items",
-    t("rooms.items", { returnObjects: true }),
-  ) || [];
+  const roomsItems = getInlineValue("cenik.rooms.items", t("rooms.items", { returnObjects: true })) || [];
   const resolvedRoomsItems = Array.isArray(roomsItems) ? roomsItems : [];
 
-  const surchargeItems = getInlineValue(
-    "cenik.surcharges.rows",
-    t("surcharges.rows", { returnObjects: true }),
-  ) || [];
-  const resolvedSurchargeItems = Array.isArray(surchargeItems)
-    ? surchargeItems
-    : [];
+  const surchargeItems =
+    getInlineValue("cenik.surcharges.rows", t("surcharges.rows", { returnObjects: true })) || [];
+  const resolvedSurchargeItems = Array.isArray(surchargeItems) ? surchargeItems : [];
 
   const addRoomVariant = () => {
-    const next = [
-      ...resolvedRoomsItems,
-      { name: "Nová varianta pokoje", price: "Doplňte cenu" },
-    ];
+    const next = [...resolvedRoomsItems, { name: "Nová varianta pokoje", price: "Doplňte cenu" }];
     setInlineValue("cenik.rooms.items", next);
   };
 
   const addSurchargeVariant = () => {
-    const next = [
-      ...resolvedSurchargeItems,
-      { label: "Nový příplatek", price: "Doplňte cenu" },
-    ];
+    const next = [...resolvedSurchargeItems, { label: "Nový příplatek", price: "Doplňte cenu" }];
     setInlineValue("cenik.surcharges.rows", next);
   };
 
@@ -84,9 +58,10 @@ export default function PriceList() {
           alignItems: "flex-end",
           overflow: "hidden",
           color: "primary.contrastText",
+          backgroundColor: "#2d2823",
           backgroundImage:
-            `linear-gradient(90deg, rgba(39, 35, 30, 0.76), rgba(39, 35, 30, 0.42)), ` +
-            `url(${bannerUrls[0]})`,
+            `linear-gradient(90deg, rgba(39, 35, 30, 0.76), rgba(39, 35, 30, 0.42))` +
+            (bannerUrls[0] ? `,url(${bannerUrls[0]})` : ""),
           backgroundSize: "cover",
           backgroundPosition: "center 42%",
           px: { xs: 0, md: 0 },
@@ -135,12 +110,7 @@ export default function PriceList() {
           }}
         >
           <Box sx={cardSx}>
-            <EditableTranslationText
-              ns="cenik"
-              i18nKey="rooms.title"
-              variant="h2"
-              sx={{ mb: 0.6 }}
-            />
+            <EditableTranslationText ns="cenik" i18nKey="rooms.title" variant="h2" sx={{ mb: 0.6 }} />
             <EditableTranslationText
               ns="cenik"
               i18nKey="rooms.lead"
@@ -149,13 +119,11 @@ export default function PriceList() {
               sx={{ color: "text.secondary", mb: 2.8, fontWeight: 600 }}
             />
             {resolvedRoomsItems.map((_, index) => (
-              <Box
-                key={`room-item-${index}`}
-                sx={rowSx}
-              >
+              <Box key={`room-item-${index}`} sx={rowSx}>
                 <EditableTranslationText
                   ns="cenik"
                   i18nKey={`rooms.items.${index}.name`}
+                  component="h3"
                   variant="h5"
                   sx={{ fontWeight: 400 }}
                 />
@@ -231,16 +199,12 @@ export default function PriceList() {
           </Box>
 
           <Box sx={cardSx}>
-            <EditableTranslationText
-              ns="cenik"
-              i18nKey="moreInfo.title"
-              variant="h2"
-              sx={{ mb: 2.8 }}
-            />
+            <EditableTranslationText ns="cenik" i18nKey="moreInfo.title" variant="h2" sx={{ mb: 2.8 }} />
             <Box>
               <EditableTranslationText
                 ns="cenik"
                 i18nKey="children.title"
+                component="h3"
                 variant="h5"
                 multilineRows={2}
                 sx={{ fontWeight: 800, mb: 1 }}
@@ -254,15 +218,11 @@ export default function PriceList() {
               <EditableTranslationText
                 ns="cenik"
                 i18nKey="children.labelAge"
+                component="p"
                 variant="subtitle1"
                 sx={{ fontWeight: 800 }}
               />
-              <EditableTranslationText
-                ns="cenik"
-                i18nKey="children.price"
-                variant="body1"
-                sx={{ mb: 2.8 }}
-              />
+              <EditableTranslationText ns="cenik" i18nKey="children.price" variant="body1" sx={{ mb: 2.8 }} />
             </Box>
 
             <Box sx={{ display: "grid", gap: 2 }}>

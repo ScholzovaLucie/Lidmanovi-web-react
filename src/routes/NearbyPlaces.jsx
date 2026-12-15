@@ -8,7 +8,7 @@ import { usePhotoSequence } from "../hooks/usePhotoSequence.js";
 import { useNearbyPlacesQuery } from "../redux/api/nearbyPlacesApi.js";
 
 function NearbyPlaceCard({ place, language }) {
-  const { urls, alts } = usePhotoSequence(`nearby-place-${place.id}`, [], {
+  const { urls, alts } = usePhotoSequence(`nearby-place-${place.id}`, {
     skip: place.media_type !== "image",
   });
   const title = place.name_i18n?.[language] || place.name;
@@ -32,7 +32,7 @@ function NearbyPlaceCard({ place, language }) {
         />
       ) : (
         <Box
-          component="img"
+          component={urls.length ? "img" : "div"}
           src={urls[0]}
           alt={alts[0] || title}
           loading="lazy"
@@ -48,7 +48,7 @@ function NearbyPlaceCard({ place, language }) {
       )}
 
       <Box sx={{ p: 2.5, display: "flex", flexDirection: "column", flexGrow: 1, gap: 1.5 }}>
-        <Typography variant="h3" sx={{ fontSize: "1.4rem" }}>
+        <Typography component="h2" variant="h3" sx={{ fontSize: "1.4rem" }}>
           {title}
         </Typography>
         {place.link && (
@@ -72,11 +72,8 @@ function NearbyPlaceCard({ place, language }) {
 export default function NearbyPlaces() {
   const { t, i18n } = useTranslation("okoli");
   const activeLanguage = String(i18n.resolvedLanguage || i18n.language || "cs").split("-")[0];
-  const asset = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
 
-  const { urls: introSlides } = usePhotoSequence("okoli-uvod", [
-    asset("galerie/exterier/132_HZ6_4056_Penzion_U_Lidmanu.webp"),
-  ]);
+  const { urls: introSlides } = usePhotoSequence("okoli-uvod", { size: "banner" });
 
   const { data, isLoading } = useNearbyPlacesQuery();
   const places = data?.results || data || [];
@@ -90,7 +87,7 @@ export default function NearbyPlaces() {
               ns="okoli"
               i18nKey="eyebrow"
               align="center"
-              fallback={t("pageTitle")}
+              fallback="Broumovsko"
               sx={{
                 mb: 1.2,
                 color: "rgba(255,250,240,0.86)",

@@ -13,32 +13,25 @@ import { useEditorialEditor } from "../context/editorialEditorContext";
 import { selectIsAuthenticated } from "../redux/slices/app/appSlice";
 import { NUMBER_MODE } from "../utils/iconOptions";
 
-const asset = (path) =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
-
-export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
+export default function SalPage({ ns, photoLocation, content }) {
   const isAuthenticated = useSelector(selectIsAuthenticated);
   const { isAuthenticated: isEditorAuth, isInlineEditing } = useEditorialEditor();
   const isEditingNow = isEditorAuth && isInlineEditing;
   const statIndexes = [0, 1, 2];
-  const statIconFallbacks = statIndexes.map(
-    (index) => content.stats[index]?.icon || NUMBER_MODE,
-  );
+  const statIconFallbacks = statIndexes.map((index) => content.stats[index]?.icon || NUMBER_MODE);
   const statIconValues = [
     useStatIconValue(ns, "stats.0.icon", statIconFallbacks[0]),
     useStatIconValue(ns, "stats.1.icon", statIconFallbacks[1]),
     useStatIconValue(ns, "stats.2.icon", statIconFallbacks[2]),
   ];
-  const { urls: introSlides } = usePhotoSequence(photoLocation, [
-    asset(fallbackImage),
-  ]);
+  const { urls: introSlides } = usePhotoSequence(photoLocation, { size: "banner" });
   const [activeSlide, setActiveSlide] = React.useState(0);
 
   React.useEffect(() => {
-    if (introSlides.length <= 1) return;
+    if (introSlides.length <= 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       setActiveSlide((current) => (current + 1) % introSlides.length);
-    }, 3500);
+    }, 6000);
     return () => clearInterval(id);
   }, [introSlides.length]);
 
@@ -52,6 +45,7 @@ export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "center",
+          backgroundColor: "#2d2823",
           overflow: "hidden",
           color: "#fffaf0",
           textAlign: "center",
@@ -75,6 +69,7 @@ export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
           <EditableTranslationText
             ns={ns}
             i18nKey="heroEyebrow"
+            component="p"
             variant="subtitle1"
             align="center"
             fallback={content.heroEyebrow}
@@ -99,7 +94,11 @@ export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
             }}
           />
         </Container>
-        <PhotoEditBadge location={photoLocation} singlePhoto={false} sx={{ top: 16, right: 16, zIndex: 10 }} />
+        <PhotoEditBadge
+          location={photoLocation}
+          singlePhoto={false}
+          sx={{ top: 16, right: 16, zIndex: 10 }}
+        />
       </Box>
 
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
@@ -197,6 +196,7 @@ export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
                       <EditableTranslationText
                         ns={ns}
                         i18nKey={`stats.${index}.value`}
+                        component="p"
                         variant="h2"
                         align="center"
                         fallback={content.stats[index]?.value}
@@ -239,11 +239,7 @@ export default function SalPage({ ns, photoLocation, fallbackImage, content }) {
               px: 4,
             }}
           >
-            <EditableTranslationText
-              ns={ns}
-              i18nKey="contactCta"
-              fallback={content.contactCta}
-            />
+            <EditableTranslationText ns={ns} i18nKey="contactCta" fallback={content.contactCta} />
           </Button>
         </Box>
       </Container>

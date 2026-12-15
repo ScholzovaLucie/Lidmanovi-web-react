@@ -19,7 +19,7 @@ export default function SubpageBanner({
   image,
   slides = [],
   galleryImages = [],
-  minHeight = { xs: 300, md: 380 },
+  minHeight,
 }) {
   const backgroundSlides = (slides.length ? slides : [image])
     .filter(Boolean)
@@ -29,10 +29,10 @@ export default function SubpageBanner({
   const [activeSlide, setActiveSlide] = React.useState(0);
 
   React.useEffect(() => {
-    if (backgroundSlides.length <= 1) return;
+    if (backgroundSlides.length <= 1 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       setActiveSlide((current) => (current + 1) % backgroundSlides.length);
-    }, 3500);
+    }, 6000);
     return () => clearInterval(id);
   }, [backgroundSlides.length]);
 
@@ -41,9 +41,7 @@ export default function SubpageBanner({
       component="section"
       sx={{
         position: "relative",
-        minHeight: hasGalleryStrip
-          ? { xs: 300, md: 430 }
-          : { xs: 340, md: 520 },
+        minHeight: minHeight || (hasGalleryStrip ? { xs: 300, md: 430 } : { xs: 340, md: 520 }),
         pt: 0,
         display: "flex",
         alignItems: "flex-end",
@@ -74,10 +72,9 @@ export default function SubpageBanner({
         sx={{
           position: "absolute",
           inset: 0,
-          background:
-            hasGalleryStrip
-              ? "linear-gradient(180deg, rgba(45,40,35,0.56) 0%, rgba(45,40,35,0.32) 40%, rgba(45,40,35,0.68) 100%)"
-              : "linear-gradient(180deg, rgba(45,40,35,0.32) 0%, rgba(45,40,35,0.18) 35%, rgba(45,40,35,0.62) 100%)",
+          background: hasGalleryStrip
+            ? "linear-gradient(180deg, rgba(45,40,35,0.56) 0%, rgba(45,40,35,0.32) 40%, rgba(45,40,35,0.68) 100%)"
+            : "linear-gradient(180deg, rgba(45,40,35,0.32) 0%, rgba(45,40,35,0.18) 35%, rgba(45,40,35,0.62) 100%)",
         }}
       />
 
@@ -91,24 +88,22 @@ export default function SubpageBanner({
           textAlign: "center",
         }}
       >
-        {eyebrowNode ? (
-          eyebrowNode
-        ) : (
-          eyebrow && (
-            <Typography
-              sx={{
-                mb: 1.2,
-                color: "rgba(255,250,240,0.86)",
-                fontSize: "0.72rem",
-                fontWeight: 600,
-                letterSpacing: "0.35em",
-                textTransform: "uppercase",
-              }}
-            >
-              {eyebrow}
-            </Typography>
-          )
-        )}
+        {eyebrowNode
+          ? eyebrowNode
+          : eyebrow && (
+              <Typography
+                sx={{
+                  mb: 1.2,
+                  color: "rgba(255,250,240,0.86)",
+                  fontSize: "0.72rem",
+                  fontWeight: 600,
+                  letterSpacing: "0.35em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {eyebrow}
+              </Typography>
+            )}
 
         {titleNode || (
           <Typography
@@ -124,23 +119,21 @@ export default function SubpageBanner({
           </Typography>
         )}
 
-        {subtitleNode ? (
-          subtitleNode
-        ) : (
-          subtitle && (
-            <Typography
-              variant="body1"
-              sx={{
-                mt: 1.5,
-                maxWidth: "48ch",
-                mx: "auto",
-                color: "rgba(238,243,247,0.72)",
-              }}
-            >
-              {subtitle}
-            </Typography>
-          )
-        )}
+        {subtitleNode
+          ? subtitleNode
+          : subtitle && (
+              <Typography
+                variant="body1"
+                sx={{
+                  mt: 1.5,
+                  maxWidth: "48ch",
+                  mx: "auto",
+                  color: "rgba(238,243,247,0.72)",
+                }}
+              >
+                {subtitle}
+              </Typography>
+            )}
       </Container>
 
       {hasGalleryStrip && (
@@ -179,8 +172,7 @@ export default function SubpageBanner({
                 sx={{
                   position: "absolute",
                   inset: 0,
-                  background:
-                    "linear-gradient(180deg, rgba(22,26,32,0.32), rgba(22,26,32,0.58))",
+                  background: "linear-gradient(180deg, rgba(22,26,32,0.32), rgba(22,26,32,0.58))",
                 }}
               />
             </Box>

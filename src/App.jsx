@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   createRoutesFromElements,
+  Link,
   Navigate,
   Outlet,
   Route,
@@ -53,6 +54,7 @@ function ProtectedRoute({ children }) {
 }
 
 // Lazy loaded routes
+const DateLocalization = lazy(() => import("./components/DateLocalization.jsx"));
 const HomePage = lazy(() => import("./routes/Home/HomePage.jsx"));
 const Kontakt = lazy(() => import("./routes/Kontakt.jsx"));
 const Restauration = lazy(() => import("./routes/Restauration.jsx"));
@@ -61,16 +63,12 @@ const Sal = lazy(() => import("./routes/Sal.jsx"));
 const Weddings = lazy(() => import("./routes/Weddings.jsx"));
 const Celebrations = lazy(() => import("./routes/Celebrations.jsx"));
 const OtherEvents = lazy(() => import("./routes/OtherEvents.jsx"));
-const AccommodationPackages = lazy(
-  () => import("./routes/AccommodationPackages.jsx"),
-);
+const AccommodationPackages = lazy(() => import("./routes/AccommodationPackages.jsx"));
 const PriceList = lazy(() => import("./routes/PriceList.jsx"));
 const Galerie = lazy(() => import("./routes/Galerie.jsx"));
 const NearbyPlaces = lazy(() => import("./routes/NearbyPlaces.jsx"));
 const AdminPage = lazy(() => import("./routes/Admin/AdminPage.jsx"));
-const ReservationPage2 = lazy(
-  () => import("./routes/Reservation/ReservationPage.jsx"),
-);
+const ReservationPage2 = lazy(() => import("./routes/Reservation/ReservationPage.jsx"));
 const Gdpr = lazy(() => import("./routes/Gdpr.jsx"));
 const Vouchers = lazy(() => import("./routes/Vouchers.jsx"));
 
@@ -95,6 +93,16 @@ const router = createBrowserRouter(
     <Route element={<LanguageRouteGuard />}>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
+        <Route
+          path="*"
+          element={
+            <Box sx={{ textAlign: "center", py: 8 }}>
+              <h1>Stránka nenalezena</h1>
+              <p>Odkaz už nemusí být platný. Vyberte si jinou stránku.</p>
+              <Link to="/">Úvod</Link> · <Link to="/kontakt">Kontakt</Link>
+            </Box>
+          }
+        />
         <Route path="/o-nas" element={<Navigate to="/" replace />} />
         <Route path="/kontakt" element={<Kontakt />} />
         <Route path="/restaurace" element={<Restauration />} />
@@ -108,7 +116,14 @@ const router = createBrowserRouter(
         <Route path="/galerie" element={<Galerie />} />
         <Route path="/okoli" element={<NearbyPlaces />} />
         <Route path="/pokoje" element={<Navigate to="/ubytovani" replace />} />
-        <Route path="/rezervace" element={<ReservationPage2 />} />
+        <Route
+          path="/rezervace"
+          element={
+            <DateLocalization>
+              <ReservationPage2 />
+            </DateLocalization>
+          }
+        />
         <Route path="/gdpr" element={<Gdpr />} />
         <Route path="/poukazy" element={<Vouchers />} />
       </Route>
@@ -116,7 +131,9 @@ const router = createBrowserRouter(
         path="/admin"
         element={
           <ProtectedRoute>
-            <AdminPage />
+            <DateLocalization>
+              <AdminPage />
+            </DateLocalization>
           </ProtectedRoute>
         }
       />

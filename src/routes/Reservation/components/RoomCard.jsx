@@ -2,19 +2,13 @@ import { Box, Button, Stack, Typography, IconButton } from "@mui/material";
 import { AppCardCustomizable } from "../../../components/containers/AppCard";
 import { Edit, Delete } from "@mui/icons-material";
 import { useDispatch } from "react-redux";
-import {
-  addRoom,
-  removeRoom,
-} from "../../../redux/slices/reservation/reservationSlice";
+import { addRoom, removeRoom } from "../../../redux/slices/reservation/reservationSlice";
 import IconWithText from "../../../components/IconWithText";
 import CollapsableText from "./CollapsableText";
 import Price from "./Price";
 import { useTranslation } from "react-i18next";
 import { usePhotoSequence } from "../../../hooks/usePhotoSequence";
-import {
-  DEFAULT_ROOM_AMENITIES,
-  resolveRoomAmenityIcon,
-} from "../../../utils/roomAmenityIcons";
+import { DEFAULT_ROOM_AMENITIES, resolveRoomAmenityIcon } from "../../../utils/roomAmenityIcons";
 
 export default function RoomCard({
   room,
@@ -28,9 +22,7 @@ export default function RoomCard({
   const { t } = useTranslation("rezervace");
   const dispatch = useDispatch();
   const photoLocation = `pokoj-${room.id}`;
-  const { urls: roomPhotoUrls, alts: roomPhotoAlts } = usePhotoSequence(photoLocation, [
-    `${import.meta.env.BASE_URL}ubytovani/ubytovani1.webp`,
-  ]);
+  const { urls: roomPhotoUrls, alts: roomPhotoAlts } = usePhotoSequence(photoLocation);
 
   return (
     <AppCardCustomizable props={fillHeight ? { height: "100%" } : undefined}>
@@ -99,28 +91,25 @@ export default function RoomCard({
           </Box>
         )}
 
-        <img
-          src={roomPhotoUrls[0]}
-          alt={roomPhotoAlts[0] || room.name || "Room"}
-          loading="lazy"
-          decoding="async"
-          style={{
-            width: "100%",
-            aspectRatio: "16 / 9",
-            objectFit: "cover",
-            display: "block",
-          }}
-        />
-        <Stack
-          alignItems={"start"}
-          justifyContent="space-between"
-          spacing={3}
-          flex={1}
-          padding={3}
-        >
+        {roomPhotoUrls.length > 0 && (
+          <img
+            src={roomPhotoUrls[0]}
+            alt={roomPhotoAlts[0] || room.name || "Room"}
+            loading="lazy"
+            decoding="async"
+            style={{
+              width: "100%",
+              aspectRatio: "16 / 9",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        )}
+        <Stack alignItems={"start"} justifyContent="space-between" spacing={3} flex={1} padding={3}>
           {/* top */}
           <Stack alignItems={"start"} spacing={1.5} width={"100%"}>
             <Typography
+              component="h3"
               sx={{
                 fontFamily: '"Cormorant Garamond", Georgia, serif',
                 fontSize: 30,
@@ -130,29 +119,19 @@ export default function RoomCard({
             >
               {room.name}
             </Typography>
-            <Stack
-              direction={"row"}
-              spacing={2}
-              rowGap={1}
-              alignItems={"center"}
-              flexWrap="wrap"
-            >
-              {(room.amenities && room.amenities.length > 0
-                ? room.amenities
-                : DEFAULT_ROOM_AMENITIES
-              ).map((amenity, index) => (
-                <IconWithText
-                  key={index}
-                  Icon={resolveRoomAmenityIcon(amenity.icon)}
-                  iconProps={{ fontSize: "16" }}
-                  text={
-                    amenity.text ||
-                    (amenity.icon === "bed"
-                      ? `${room.capacity} ${t("roomCard.beds")}`
-                      : "")
-                  }
-                />
-              ))}
+            <Stack direction={"row"} spacing={2} rowGap={1} alignItems={"center"} flexWrap="wrap">
+              {(room.amenities && room.amenities.length > 0 ? room.amenities : DEFAULT_ROOM_AMENITIES).map(
+                (amenity, index) => (
+                  <IconWithText
+                    key={index}
+                    Icon={resolveRoomAmenityIcon(amenity.icon)}
+                    iconProps={{ fontSize: "16" }}
+                    text={
+                      amenity.text || (amenity.icon === "bed" ? `${room.capacity} ${t("roomCard.beds")}` : "")
+                    }
+                  />
+                ),
+              )}
             </Stack>
 
             <CollapsableText text={room.description} />
@@ -173,9 +152,7 @@ export default function RoomCard({
                 size="large"
                 color={selected ? "error" : "primary"}
                 onClick={() => {
-                  selected
-                    ? dispatch(removeRoom(room.id))
-                    : dispatch(addRoom(room));
+                  selected ? dispatch(removeRoom(room.id)) : dispatch(addRoom(room));
                 }}
               >
                 {selected ? t("roomCard.remove") : t("roomCard.select")}

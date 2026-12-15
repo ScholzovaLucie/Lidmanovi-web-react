@@ -18,18 +18,15 @@ export const galleryApi = createApi({
           : { results: response?.results || [], count: response?.count || 0 },
       providesTags: (result) =>
         result?.results
-          ? [
-              ...result.results.map(({ id }) => ({ type: "Photo", id })),
-              { type: "Photo", id: "LIST" },
-            ]
+          ? [...result.results.map(({ id }) => ({ type: "Photo", id })), { type: "Photo", id: "LIST" }]
           : [{ type: "Photo", id: "LIST" }],
     }),
 
     // GET /editorial_system/photo-placements/?location=... - fotky pro danou sekci, seřazené podle order
     getPhotoPlacements: builder.query({
-      query: ({ location, page = 1, pageSize = 24 }) => ({
+      query: ({ location, locations, page = 1, pageSize = 24 }) => ({
         url: "/editorial_system/photo-placements/",
-        params: { location, page, page_size: pageSize },
+        params: { location, locations, page, page_size: pageSize },
       }),
       // Backend odpověď je někdy stránkovaná ({ count, results: [...] }), jindy holé pole.
       transformResponse: (response) =>

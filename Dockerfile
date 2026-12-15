@@ -16,6 +16,7 @@ COPY . .
 # Vite zapéká VITE_* proměnné do buildu - u Docker deployů (např. Render) se
 # proměnné z dashboardu do "docker build" kroku propíšou jen přes build-arg,
 # proto je tu potřeba explicitní ARG/ENV pár.
+ARG SEO_CMS_URL
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
 

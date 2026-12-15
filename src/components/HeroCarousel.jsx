@@ -10,18 +10,13 @@ import { Link as RouterLink } from "react-router-dom";
 import { useEditorialEditor } from "../context/editorialEditorContext";
 import EditableTranslationText from "./EditableTranslationText";
 
-const asset = (path) => {
-  if (/^https?:\/\//.test(path)) return path;
-  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
-};
-
 /**
  * Props:
  * - slides: [{ src, alt? }]
  * - interval: ms (auto-rotace), default 5000
  * - transition: ms (fade), default 800
  * - gradientTop: barva horního overlaye, default "secondary.main"
- * - logoSrc: cesta k logu (default "/images/logo.png")
+ * - logoSrc: cesta k logu
  * - logoHeight: { xs, md } výška loga v px (default { xs: 40, md: 60 })
  * - fullBleedHack: pokud je Hero uvnitř Containeru a chceš přes okraj (default false)
  */
@@ -31,7 +26,7 @@ export default function HeroCarousel({
   interval = 5000,
   transition = 800,
   gradientTop = "secondary.main",
-  logoSrc = asset("/logolidman.webp"),
+  logoSrc = "/logolidman.webp",
   logoHeight = { xs: 150, md: 150 },
   fullBleedHack = false,
   eyebrow,
@@ -48,26 +43,32 @@ export default function HeroCarousel({
   const [descExpanded, setDescExpanded] = React.useState(false);
   const { isAuthenticated: isEditorAuth, isInlineEditing } = useEditorialEditor();
   const isEditingNow = isEditorAuth && isInlineEditing;
-  const count = slides.length;
+  const count = variant === "editorial" ? Math.min(3, slides.length) : slides.length;
+  const [firstLoaded, setFirstLoaded] = React.useState(false);
+  const [stopped, setStopped] = React.useState(false);
 
-  const goto = React.useCallback(
-    (i) => setIndex(((i % count) + count) % count),
-    [count]
-  );
+  const goto = React.useCallback((i) => setIndex(((i % count) + count) % count), [count]);
   const prev = React.useCallback(() => goto(index - 1), [goto, index]);
   const next = React.useCallback(() => goto(index + 1), [goto, index]);
 
   // Auto-rotace s pauzou
   React.useEffect(() => {
-    if (count <= 1 || paused) return;
+    if (
+      (variant === "editorial" && !firstLoaded) ||
+      count <= 1 ||
+      paused ||
+      stopped ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
     if (typeof document !== "undefined" && document.hidden) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % count), interval);
     return () => clearInterval(id);
-  }, [count, interval, paused]);
+  }, [count, interval, paused, stopped, firstLoaded, variant]);
 
   // Pauza při skryté kartě
   React.useEffect(() => {
-    const onVis = () => setPaused((p) => (document.hidden ? true : p));
+    const onVis = () => setPaused(document.hidden);
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
@@ -124,6 +125,7 @@ export default function HeroCarousel({
         >
           {eyebrow && (
             <Typography
+              component="p"
               variant="subtitle1"
               sx={{
                 mb: 1,
@@ -202,6 +204,7 @@ export default function HeroCarousel({
                 <Box
                   component="button"
                   type="button"
+                  aria-expanded={descExpanded}
                   onClick={() => setDescExpanded((value) => !value)}
                   sx={{
                     display: "inline-block",
@@ -227,7 +230,12 @@ export default function HeroCarousel({
           {(primaryAction || secondaryAction) && (
             <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 4, flexWrap: "wrap" }}>
               {primaryAction && (
-                <Button component={RouterLink} to={primaryAction.to} variant="contained" sx={{ px: 2.5, py: 1.15 }}>
+                <Button
+                  component={RouterLink}
+                  to={primaryAction.to}
+                  variant="contained"
+                  sx={{ px: 2.5, py: 1.15 }}
+                >
                   {primaryAction.label}
                 </Button>
               )}
@@ -352,6 +360,23 @@ export default function HeroCarousel({
               bgcolor: "background.paper",
             }}
           >
+            {count > 1 && (
+              <Button
+                aria-pressed={stopped}
+                onClick={() => setStopped((value) => !value)}
+                sx={{
+                  position: "absolute",
+                  zIndex: 1,
+                  right: 16,
+                  bottom: 16,
+                  color: "white",
+                  bgcolor: "rgba(0,0,0,.62)",
+                  "&:hover": { bgcolor: "rgba(0,0,0,.8)" },
+                }}
+              >
+                {stopped ? "Spustit střídání fotek" : "Pozastavit střídání fotek"}
+              </Button>
+            )}
             {heroSlides.map((slide, i) => (
               <Box
                 key={slide.src}
@@ -365,11 +390,13 @@ export default function HeroCarousel({
               >
                 <Box
                   component="img"
-                  src={slide.src}
+                  src={i === 0 || firstLoaded ? slide.src : undefined}
+                  onLoad={i === 0 ? () => setFirstLoaded(true) : undefined}
+                  onError={i === 0 ? () => setFirstLoaded(true) : undefined}
                   alt={slide.alt || ""}
-                  loading={i === 0 ? undefined : "lazy"}
+                  loading={i === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  fetchpriority={i === 0 ? "high" : "low"}
+                  fetchPriority={i === 0 ? "high" : "low"}
                   sx={{
                     width: "100%",
                     height: "100%",
@@ -455,7 +482,7 @@ export default function HeroCarousel({
         <Box
           component="img"
           src={logoSrc}
-          alt="Logo"
+          alt="Penzion U Lidmanů"
           sx={{
             height: logoHeight,
             width: "auto",

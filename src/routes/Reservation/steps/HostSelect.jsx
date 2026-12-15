@@ -1,19 +1,7 @@
-import {
-  Box,
-  Button,
-  Divider,
-  Grid,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { usePhotoSequence } from "../../../hooks/usePhotoSequence.js";
+import { Box, Button, Divider, Grid, Stack, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  Add,
-  ArrowBackIos,
-  ArrowForwardIos,
-  Remove,
-  SingleBed,
-} from "@mui/icons-material";
+import { Add, ArrowBackIos, ArrowForwardIos, Remove, SingleBed } from "@mui/icons-material";
 import IconWithText from "../../../components/IconWithText";
 import { AppCardCustomizable } from "../../../components/containers/AppCard";
 import { useReservationContext } from "../context/ReservationContext";
@@ -27,11 +15,9 @@ export default function HostSelect() {
   const { increaseStep, decreaseStep } = useReservationContext();
 
   const remainingAdultsToAssign =
-    reservationState.num_adults -
-    reservationState.rooms.reduce((sum, room) => sum + room.num_adults, 0);
+    reservationState.num_adults - reservationState.rooms.reduce((sum, room) => sum + room.num_adults, 0);
   const remainingChildrenToAssign =
-    reservationState.num_children -
-    reservationState.rooms.reduce((sum, room) => sum + room.num_children, 0);
+    reservationState.num_children - reservationState.rooms.reduce((sum, room) => sum + room.num_children, 0);
 
   // Kontrola prázdných pokojů
   const hasEmptyRooms = reservationState.rooms.some(
@@ -39,8 +25,7 @@ export default function HostSelect() {
   );
 
   // Validace pro tlačítko pokračovat
-  const hasRemainingGuests =
-    remainingAdultsToAssign > 0 || remainingChildrenToAssign > 0;
+  const hasRemainingGuests = remainingAdultsToAssign > 0 || remainingChildrenToAssign > 0;
   const canProceed = !hasRemainingGuests && !hasEmptyRooms;
 
   // Zobrazit error pouze pokud jsou všichni hosté přiřazeni, ale existují prázdné pokoje
@@ -51,25 +36,15 @@ export default function HostSelect() {
       <Typography variant="h6" textAlign={"center"}>
         {t("guests.remainingPrefix")}&nbsp;
         {remainingAdultsToAssign > 0 && (
-          <Typography
-            component="span"
-            variant="h6"
-            sx={{ fontWeight: "bold", color: "primary.main" }}
-          >
+          <Typography component="span" variant="h6" sx={{ fontWeight: "bold", color: "primary.main" }}>
             {t("guests.remainingAdults", {
               count: remainingAdultsToAssign,
             })}
           </Typography>
         )}
-        {remainingAdultsToAssign > 0 && remainingChildrenToAssign > 0 && (
-          <>&nbsp;a&nbsp;</>
-        )}
+        {remainingAdultsToAssign > 0 && remainingChildrenToAssign > 0 && <>&nbsp;a&nbsp;</>}
         {remainingChildrenToAssign > 0 && (
-          <Typography
-            component="span"
-            variant="h6"
-            sx={{ fontWeight: "bold", color: "primary.main" }}
-          >
+          <Typography component="span" variant="h6" sx={{ fontWeight: "bold", color: "primary.main" }}>
             {t("guests.remainingChildren", {
               count: remainingChildrenToAssign,
             })}
@@ -81,22 +56,8 @@ export default function HostSelect() {
 
   return (
     <Stack flex={1} minHeight={0}>
-      <Stack
-        alignItems={"center"}
-        py={3}
-        spacing={4}
-        flex={1}
-        minHeight={0}
-        overflow="auto"
-      >
-        <Stack
-          component="section"
-          width="100%"
-          flex={1}
-          minHeight={0}
-          spacing={4}
-          alignItems="center"
-        >
+      <Stack alignItems={"center"} py={3} spacing={4} flex={1} minHeight={0} overflow="auto">
+        <Stack component="section" width="100%" flex={1} minHeight={0} spacing={4} alignItems="center">
           <Typography variant="h4">{t("guests.title")}</Typography>
 
           <Grid container spacing={2} justifyContent={"center"}>
@@ -109,89 +70,70 @@ export default function HostSelect() {
         </Stack>
       </Stack>
 
-      <Box
-        width="100%"
-        flexShrink={0}
-        bgcolor="action.hover"
-        py={{ xs: 3, md: 4 }}
-      >
-          <Stack
-            direction="column"
-            justifyContent="center"
-            alignItems="center"
-            maxWidth={900}
-            width="100%"
-            mx="auto"
-            gap={2}
-            px={{ xs: 2, md: 3 }}
-          >
-            {shouldShowEmptyRoomsError && (
-              <Typography
-                variant="body2"
-                color="error"
-                textAlign="center"
-                sx={{ fontSize: "0.875rem", fontWeight: 500 }}
-              >
-                {t("guests.emptyRoomsError")}
-              </Typography>
-            )}
-
-            {hasRemainingGuests && remainingBedsToAssignTypography}
-
-            <Stack
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-              width="100%"
-              gap={2}
+      <Box width="100%" flexShrink={0} bgcolor="action.hover" py={{ xs: 3, md: 4 }}>
+        <Stack
+          direction="column"
+          justifyContent="center"
+          alignItems="center"
+          maxWidth={900}
+          width="100%"
+          mx="auto"
+          gap={2}
+          px={{ xs: 2, md: 3 }}
+        >
+          {shouldShowEmptyRoomsError && (
+            <Typography
+              variant="body2"
+              color="error"
+              textAlign="center"
+              sx={{ fontSize: "0.875rem", fontWeight: 500 }}
             >
-              <Button
-                variant="outlined"
-                startIcon={<ArrowBackIos />}
-                onClick={decreaseStep}
-                sx={{ minWidth: { xs: 0, sm: 120 }, flexShrink: 0 }}
-              >
-                {t("common.back")}
-              </Button>
-              <Button
-                variant="contained"
-                endIcon={<ArrowForwardIos />}
-                disabled={!canProceed}
-                onClick={increaseStep}
-                sx={{ flex: 1, maxWidth: { xs: "100%" } }}
-              >
-                {t("common.continue")}
-              </Button>
-            </Stack>
+              {t("guests.emptyRoomsError")}
+            </Typography>
+          )}
+
+          {hasRemainingGuests && remainingBedsToAssignTypography}
+
+          <Stack direction="row" justifyContent="space-between" alignItems="center" width="100%" gap={2}>
+            <Button
+              variant="outlined"
+              startIcon={<ArrowBackIos />}
+              onClick={decreaseStep}
+              sx={{ minWidth: { xs: 0, sm: 120 }, flexShrink: 0 }}
+            >
+              {t("common.back")}
+            </Button>
+            <Button
+              variant="contained"
+              endIcon={<ArrowForwardIos />}
+              disabled={!canProceed}
+              onClick={increaseStep}
+              sx={{ flex: 1, maxWidth: { xs: "100%" } }}
+            >
+              {t("common.continue")}
+            </Button>
           </Stack>
+        </Stack>
       </Box>
     </Stack>
   );
 }
 
 export function RoomHostCard({ room, index }) {
+  const { urls, alts } = usePhotoSequence(`pokoj-${room.id}`);
   const { t } = useTranslation("rezervace");
   const dispatch = useDispatch();
   const values = useSelector((state) => state.reservation.values);
-  const roomState = useSelector(
-    (state) => state.reservation.values.rooms[index],
-  );
+  const roomState = useSelector((state) => state.reservation.values.rooms[index]);
 
   const numOfSelectedGuests = roomState.num_adults + roomState.num_children;
 
   const pricePerNight =
-    roomState.num_adults * room.price_for_adult +
-    roomState.num_children * room.price_for_children;
+    roomState.num_adults * room.price_for_adult + roomState.num_children * room.price_for_children;
 
   // Pomocné hodnoty pro výpočty
-  const totalAssignedAdults = values.rooms.reduce(
-    (sum, room) => sum + room.num_adults,
-    0,
-  );
-  const totalAssignedChildren = values.rooms.reduce(
-    (sum, room) => sum + room.num_children,
-    0,
-  );
+  const totalAssignedAdults = values.rooms.reduce((sum, room) => sum + room.num_adults, 0);
+  const totalAssignedChildren = values.rooms.reduce((sum, room) => sum + room.num_children, 0);
   const roomCapacity = room.capacity || 0;
 
   const updateGuestCount = (field, increment) => {
@@ -203,15 +145,11 @@ export function RoomHostCard({ room, index }) {
     const maxByTotal = isAdults
       ? values.num_adults - (totalAssignedAdults - currentValue)
       : values.num_children - (totalAssignedChildren - currentValue);
-    const maxByRoomCapacity =
-      roomCapacity - (numOfSelectedGuests - currentValue);
+    const maxByRoomCapacity = roomCapacity - (numOfSelectedGuests - currentValue);
 
     // Použít nejstriktnější limit
     const maxValue = Math.min(maxByTotal, maxByRoomCapacity);
-    const newValue = Math.max(
-      minValue,
-      Math.min(maxValue, currentValue + increment),
-    );
+    const newValue = Math.max(minValue, Math.min(maxValue, currentValue + increment));
 
     // Actualizovat pouze pokud se hodnota změnila
     if (newValue !== currentValue) {
@@ -221,17 +159,11 @@ export function RoomHostCard({ room, index }) {
 
   // Zjednodušené kontroly pro disable tlačítek
   const canAddAdults = () => {
-    return (
-      totalAssignedAdults < values.num_adults &&
-      numOfSelectedGuests < roomCapacity
-    );
+    return totalAssignedAdults < values.num_adults && numOfSelectedGuests < roomCapacity;
   };
 
   const canAddChildren = () => {
-    return (
-      totalAssignedChildren < values.num_children &&
-      numOfSelectedGuests < roomCapacity
-    );
+    return totalAssignedChildren < values.num_children && numOfSelectedGuests < roomCapacity;
   };
 
   const canRemoveAdults = () => roomState.num_adults > 0;
@@ -240,18 +172,20 @@ export function RoomHostCard({ room, index }) {
   return (
     <AppCardCustomizable>
       <Box maxWidth={370}>
-        <img
-          src={`${import.meta.env.BASE_URL}ubytovani/ubytovani1.webp`}
-          alt="Room"
-          loading="lazy"
-          decoding="async"
-          style={{
-            width: "100%",
-            aspectRatio: "16 / 9",
-            objectFit: "cover",
-            display: "block",
-          }}
-        />
+        {urls.length > 0 && (
+          <img
+            src={urls[0]}
+            alt={alts[0] || room.name}
+            loading="lazy"
+            decoding="async"
+            style={{
+              width: "100%",
+              aspectRatio: "16 / 9",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        )}
         <Stack alignItems={"start"} spacing={3} flex={1} padding={3}>
           {/* nadpis + ikonky */}
           <Stack alignItems={"start"} spacing={1.5} width={"100%"}>
@@ -265,9 +199,7 @@ export function RoomHostCard({ room, index }) {
                   Icon={SingleBed}
                   iconProps={{ fontSize: "medium", color: "primary.main" }}
                   text={t("common.bed")}
-                  color={
-                    index < numOfSelectedGuests ? "primary.main" : "lightgray"
-                  }
+                  color={index < numOfSelectedGuests ? "primary.main" : "lightgray"}
                 />
               ))}
             </Stack>
@@ -285,29 +217,15 @@ export function RoomHostCard({ room, index }) {
             <BedSelect
               title={t("common.adult")}
               price={room.price_for_adult}
-              onMinus={
-                canRemoveAdults()
-                  ? () => updateGuestCount("num_adults", -1)
-                  : null
-              }
-              onPlus={
-                canAddAdults() ? () => updateGuestCount("num_adults", 1) : null
-              }
+              onMinus={canRemoveAdults() ? () => updateGuestCount("num_adults", -1) : null}
+              onPlus={canAddAdults() ? () => updateGuestCount("num_adults", 1) : null}
               value={roomState.num_adults}
             />
             <BedSelect
               title={t("common.child")}
               price={room.price_for_children}
-              onMinus={
-                canRemoveChildren()
-                  ? () => updateGuestCount("num_children", -1)
-                  : null
-              }
-              onPlus={
-                canAddChildren()
-                  ? () => updateGuestCount("num_children", 1)
-                  : null
-              }
+              onMinus={canRemoveChildren() ? () => updateGuestCount("num_children", -1) : null}
+              onPlus={canAddChildren() ? () => updateGuestCount("num_children", 1) : null}
               value={roomState.num_children}
             />
           </Stack>
@@ -315,12 +233,7 @@ export function RoomHostCard({ room, index }) {
 
           <Divider color="lightgray" width="100%" />
 
-          <Stack
-            alignItems={"center"}
-            justifyContent={"space-between"}
-            direction={"row"}
-            width={"100%"}
-          >
+          <Stack alignItems={"center"} justifyContent={"space-between"} direction={"row"} width={"100%"}>
             <Typography variant="body1">{t("common.totalPerNight")}</Typography>
             <Typography variant="h5" fontWeight={"bold"}>
               {t("common.priceCzk", { amount: pricePerNight })}
@@ -344,12 +257,7 @@ function BedSelect({ title, price, onMinus, onPlus, value }) {
           </Typography>
         </Stack>
 
-        <AppSpinner
-          label={title}
-          value={value}
-          onMinus={onMinus}
-          onPlus={onPlus}
-        />
+        <AppSpinner label={title} value={value} onMinus={onMinus} onPlus={onPlus} />
       </Stack>
     </AppCardCustomizable>
   );

@@ -7,42 +7,32 @@ import { createAppTheme } from "./theme";
 import "./locales";
 import { Provider } from "react-redux";
 import { store } from "./redux/store.js";
-import { LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import "dayjs/locale/cs";
 
 import "./fonts.css";
 import { AppContextProvider } from "./context/AppContextProvider.jsx";
 import { SnackbarProvider } from "notistack";
-function ThemedApp() {
-  const theme = createAppTheme();
 
-  return (
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <App />
-      </ThemeProvider>
-    </StyledEngineProvider>
-  );
-}
+const theme = createAppTheme();
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="cs">
-      <Provider store={store}>
-        <AppContextProvider>
-          <SnackbarProvider
-            maxSnack={5}
-            anchorOrigin={{
-              vertical: "top",
-              horizontal: "right",
-            }}
-          >
-            <ThemedApp />
-          </SnackbarProvider>
-        </AppContextProvider>
-      </Provider>
-    </LocalizationProvider>
+    <Provider store={store}>
+      <AppContextProvider>
+        <SnackbarProvider
+          maxSnack={5}
+          anchorOrigin={{
+            vertical: "top",
+            horizontal: "right",
+          }}
+        >
+          <StyledEngineProvider injectFirst>
+            <ThemeProvider theme={theme}>
+              <CssBaseline />
+              <App />
+            </ThemeProvider>
+          </StyledEngineProvider>
+        </SnackbarProvider>
+      </AppContextProvider>
+    </Provider>
   </React.StrictMode>,
 );

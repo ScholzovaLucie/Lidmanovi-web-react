@@ -14,34 +14,15 @@ import { selectIsAuthenticated } from "../redux/slices/app/appSlice";
 export default function Accommodations() {
   const { t } = useTranslation("ubytovani");
   const isAuthenticated = useSelector(selectIsAuthenticated);
-  const asset = (path) =>
-    `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
-  const {
-    data: roomsData,
-    isLoading: roomsLoading,
-    error: roomsError,
-  } = useRoomsQuery();
+  const { data: roomsData, isLoading: roomsLoading, error: roomsError } = useRoomsQuery();
   const rooms = (roomsData?.results ?? (Array.isArray(roomsData) ? roomsData : [])).filter(
     (r) => r.is_active,
   );
-  const { urls: introSlides } = usePhotoSequence("ubytovani-uvod", [
-    "/ubytovani/ubytovani2.webp",
-    "/ubytovani/ubytovani3.webp",
-    "/ubytovani/ubytovani5.webp",
-    "/ubytovani/ubytovani7.webp",
-  ]);
-  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("ubytovani-tile-1", [
-    asset("/ubytovani/ubytovani1.webp"),
-  ]);
-  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("ubytovani-tile-2", [
-    asset("/ubytovani/ubytovani3.webp"),
-  ]);
-  const { urls: tile3Urls, alts: tile3Alts } = usePhotoSequence("ubytovani-tile-3", [
-    asset("/ubytovani/ubytovani5.webp"),
-  ]);
-  const { urls: tile4Urls, alts: tile4Alts } = usePhotoSequence("ubytovani-tile-4", [
-    asset("/ubytovani/ubytovani7.webp"),
-  ]);
+  const { urls: introSlides } = usePhotoSequence("ubytovani-uvod", { size: "banner" });
+  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("ubytovani-tile-1");
+  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("ubytovani-tile-2");
+  const { urls: tile3Urls, alts: tile3Alts } = usePhotoSequence("ubytovani-tile-3");
+  const { urls: tile4Urls, alts: tile4Alts } = usePhotoSequence("ubytovani-tile-4");
   const sharedSectionSx = {
     position: "relative",
     px: { xs: 3, md: 4 },
@@ -107,7 +88,11 @@ export default function Accommodations() {
           }
           slides={introSlides}
         />
-        <PhotoEditBadge location="ubytovani-uvod" singlePhoto={false} sx={{ top: 16, right: 16, zIndex: 10 }} />
+        <PhotoEditBadge
+          location="ubytovani-uvod"
+          singlePhoto={false}
+          sx={{ top: 16, right: 16, zIndex: 10 }}
+        />
       </Box>
       <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
         <Box
@@ -139,24 +124,12 @@ export default function Accommodations() {
               </Box>
             )}
 
-            <EditableTranslationText
-              ns="ubytovani"
-              i18nKey="roomsTitle"
-              variant="h2"
-              sx={{ mb: 2 }}
-            />
+            <EditableTranslationText ns="ubytovani" i18nKey="roomsTitle" variant="h2" sx={{ mb: 2 }} />
             <EditableTranslationText
               ns="ubytovani"
               i18nKey="roomsText"
               variant="body1"
               sx={{ color: "text.secondary", mb: 2.5 }}
-              multilineRows={4}
-            />
-            <EditableTranslationText
-              ns="ubytovani"
-              i18nKey="intro"
-              variant="body1"
-              sx={{ color: "text.secondary" }}
               multilineRows={4}
             />
           </Paper>
@@ -184,6 +157,7 @@ export default function Accommodations() {
             <EditableTranslationText
               ns="ubytovani"
               i18nKey="openingHours.pension"
+              component="h2"
               variant="subtitle1"
               sx={{
                 mb: 0.5,
@@ -194,6 +168,7 @@ export default function Accommodations() {
             <EditableTranslationText
               ns="ubytovani"
               i18nKey="openingHours.restaurantTitle"
+              component="h2"
               variant="subtitle1"
               sx={{
                 mb: 2.5,
@@ -206,12 +181,25 @@ export default function Accommodations() {
               <EditableTranslationText
                 ns="ubytovani"
                 i18nKey="openingHours.monThu"
+                component="p"
                 variant="h5"
                 sx={{ fontWeight: 600, mb: 0.6 }}
               />
-              <EditableTranslationText ns="ubytovani" i18nKey="openingHours.fri" sx={{ color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="openingHours.sat" sx={{ color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="openingHours.sun" sx={{ color: "text.secondary" }} />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="openingHours.fri"
+                sx={{ color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="openingHours.sat"
+                sx={{ color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="openingHours.sun"
+                sx={{ color: "text.secondary" }}
+              />
             </Box>
 
             <Divider sx={{ my: 2.5 }} />
@@ -253,6 +241,7 @@ export default function Accommodations() {
             <EditableTranslationText
               ns="ubytovani"
               i18nKey="additionalInfo.title"
+              component="h2"
               variant="h5"
               sx={{
                 mb: 2.5,
@@ -262,11 +251,31 @@ export default function Accommodations() {
             />
 
             <Box sx={{ maxWidth: 760, mx: "auto" }}>
-              <EditableTranslationText ns="ubytovani" i18nKey="additionalInfo.item1" sx={{ mb: 1.2, color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="additionalInfo.item2" sx={{ mb: 1.2, color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="additionalInfo.item3" sx={{ mb: 1.2, color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="additionalInfo.item4" sx={{ mb: 1.2, color: "text.secondary" }} />
-              <EditableTranslationText ns="ubytovani" i18nKey="additionalInfo.item5" sx={{ color: "text.secondary" }} />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="additionalInfo.item1"
+                sx={{ mb: 1.2, color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="additionalInfo.item2"
+                sx={{ mb: 1.2, color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="additionalInfo.item3"
+                sx={{ mb: 1.2, color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="additionalInfo.item4"
+                sx={{ mb: 1.2, color: "text.secondary" }}
+              />
+              <EditableTranslationText
+                ns="ubytovani"
+                i18nKey="additionalInfo.item5"
+                sx={{ color: "text.secondary" }}
+              />
             </Box>
 
             <Divider sx={{ my: 2.5, maxWidth: 760, mx: "auto" }} />
@@ -274,6 +283,7 @@ export default function Accommodations() {
             <EditableTranslationText
               ns="ubytovani"
               i18nKey="catering.title"
+              component="h2"
               variant="h5"
               sx={{
                 mb: 1,

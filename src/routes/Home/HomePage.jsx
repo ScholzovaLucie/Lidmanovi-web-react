@@ -35,44 +35,23 @@ function isAnnouncementVisible(announcement, now = new Date()) {
 
 function getAnnouncementTitle(announcement, language) {
   const lang = String(language || "cs").split("-")[0];
-  return (
-    announcement?.title ||
-    announcement?.title_i18n?.[lang] ||
-    announcement?.title_i18n?.cs ||
-    ""
-  );
+  return announcement?.title || announcement?.title_i18n?.[lang] || announcement?.title_i18n?.cs || "";
 }
 
 export default function HomePage() {
   const { t, i18n } = useTranslation(["home", "global"]);
   const activeLanguage = String(i18n.resolvedLanguage || i18n.language || "cs").split("-")[0];
-  const asset = (path) =>
-    `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
   const { data: announcements } = useGetInfoBoxesPublicQuery({
     lang: activeLanguage,
   });
   const activeAnnouncements =
-    announcements?.results?.filter((announcement) =>
-      isAnnouncementVisible(announcement),
-    ) ?? [];
+    announcements?.results?.filter((announcement) => isAnnouncementVisible(announcement)) ?? [];
   const { isAuthenticated, isInlineEditing } = useEditorialEditor();
   const disableCardLinks = isAuthenticated && isInlineEditing;
-  const { urls: heroUrls, alts: heroAlts } = usePhotoSequence("hero", [
-    asset("/uvod/uvod1.webp"),
-    asset("/uvod/uvod2.webp"),
-    asset("/uvod/uvod3.webp"),
-    asset("/uvod/uvod4.webp"),
-    asset("/uvod/nove5.webp"),
-  ]);
-  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("home-tile-1", [
-    asset("galerie/exterier/132_HZ6_4056_Penzion_U_Lidmanu.webp"),
-  ]);
-  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("home-tile-2", [
-    asset("/galerie/exterier/022_HZ6_3836_Penzion_U_Lidmanu.webp"),
-  ]);
-  const { urls: tile3Urls, alts: tile3Alts } = usePhotoSequence("home-tile-3", [
-    asset("/galerie/interier/opona.webp"),
-  ]);
+  const { urls: heroUrls, alts: heroAlts } = usePhotoSequence("hero");
+  const { urls: tile1Urls, alts: tile1Alts } = usePhotoSequence("home-tile-1");
+  const { urls: tile2Urls, alts: tile2Alts } = usePhotoSequence("home-tile-2");
+  const { urls: tile3Urls, alts: tile3Alts } = usePhotoSequence("home-tile-3");
 
   return (
     <>
@@ -95,33 +74,24 @@ export default function HomePage() {
             }}
           >
             {activeAnnouncements.map((infoBox) => (
-              <div key={infoBox.id}>
-                {getAnnouncementTitle(infoBox, activeLanguage)}
-              </div>
+              <div key={infoBox.id}>{getAnnouncementTitle(infoBox, activeLanguage)}</div>
             ))}
           </Alert>
         )}
         <HeroCarousel
           variant="editorial"
-          slides={heroUrls.map((src, i) => ({ src, alt: heroAlts[i] }))}
+          slides={heroUrls.map((src, i) => ({
+            src,
+            alt: heroAlts[i] || (i === 0 ? "Penzion U Lidmanů v Machovské Lhotě" : ""),
+          }))}
           eyebrow={t("global:footer.brand")}
           title={t("global:footer.tagline")}
           titleNode={
-            <EditableTranslationText
-              ns="global"
-              i18nKey="footer.tagline"
-              variant="h1"
-              multilineRows={2}
-            />
+            <EditableTranslationText ns="global" i18nKey="footer.tagline" variant="h1" multilineRows={2} />
           }
           description={t("home:uvod")}
           descriptionNode={
-            <EditableTranslationText
-              ns="home"
-              i18nKey="uvod"
-              variant="body1"
-              multilineRows={4}
-            />
+            <EditableTranslationText ns="home" i18nKey="uvod" variant="body1" multilineRows={4} />
           }
           primaryAction={{
             to: "/rezervace",
@@ -154,8 +124,8 @@ export default function HomePage() {
               label: "Do Adršpachu",
             },
           ]}
-          interval={2000} // změň třeba na 4000 pro rychlejší střídání
-          transition={100} // délka fade
+          interval={6000}
+          transition={600}
           gradientTop="secondary.main"
         />
         <PhotoEditBadge location="hero" singlePhoto={false} sx={{ top: 16, right: 16, zIndex: 10 }} />
@@ -173,7 +143,6 @@ export default function HomePage() {
             {[
               {
                 location: "home-card-ubytovani",
-                fallback: [asset("/uvod/uvod1.webp")],
                 to: "/ubytovani",
                 titleNs: "global",
                 titleKey: "nav.accommodation",
@@ -183,7 +152,6 @@ export default function HomePage() {
               },
               {
                 location: "home-card-restaurace",
-                fallback: [asset("galerie/interier/100_HZ6_3979_Penzion_U_Lidmanu.webp")],
                 to: "/restaurace",
                 titleNs: "global",
                 titleKey: "nav.restaurant",
@@ -193,7 +161,6 @@ export default function HomePage() {
               },
               {
                 location: "home-card-svatby",
-                fallback: [asset("/galerie/interier/opona.webp")],
                 to: "/svatby",
                 titleNs: "global",
                 titleKey: "nav.weddings",
@@ -218,7 +185,6 @@ export default function HomePage() {
               >
                 <EditablePhotoSpot
                   location={card.location}
-                  fallback={card.fallback}
                   imgSx={{
                     display: "block",
                     width: { xs: 84, sm: 150, md: 210 },
@@ -232,6 +198,7 @@ export default function HomePage() {
                   <EditableTranslationText
                     ns={card.titleNs}
                     i18nKey={card.titleKey}
+                    component="h2"
                     variant="subtitle2"
                     multilineRows={1}
                     align="center"
@@ -281,7 +248,7 @@ export default function HomePage() {
             imageAlt: tile1Alts[0],
             photoLocation: "home-tile-1",
             titleKey: "footer.brand",
-            ns: "global",
+            titleNs: "global",
             textKey: "lokace",
           },
           {

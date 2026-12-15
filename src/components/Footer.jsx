@@ -9,7 +9,7 @@ import { useModal } from "../hooks/useModal";
 import { LoginModal } from "./LoginModal";
 import { useAuth } from "../hooks/useAuth";
 import { useGoogleRating } from "../hooks/useGoogleRating.js";
-import { formatGoogleRating } from "../utils/googleRating.js";
+import { formatGoogleRating, GOOGLE_REVIEW_URL } from "../utils/googleRating.js";
 
 export default function Footer() {
   const { t } = useTranslation(["global", "kontakt"]);
@@ -65,12 +65,18 @@ export default function Footer() {
             </Stack>
 
             <Stack spacing={0.35} sx={{ minWidth: { md: 220 } }}>
-              <Typography sx={{ color: "#fffaf0" }}>+420 604 341 863</Typography>
-              <Typography sx={{ color: "#fffaf0" }}>info@ulidmanu.cz</Typography>
+              <Typography component="a" href="tel:+420604341863" sx={{ color: "#fffaf0" }}>
+                +420&nbsp;604&nbsp;341&nbsp;863
+              </Typography>
+              <Typography component="a" href="mailto:info@ulidmanu.cz" sx={{ color: "#fffaf0" }}>
+                info@ulidmanu.cz
+              </Typography>
             </Stack>
 
             <Stack spacing={0.35} sx={{ minWidth: { md: 220 } }}>
-              <Typography sx={{ color: "#fffaf0" }}>{formatGoogleRating(googleRating)}</Typography>
+              <Typography component="a" href={GOOGLE_REVIEW_URL} sx={{ color: "#fffaf0" }}>
+                {formatGoogleRating(googleRating)}
+              </Typography>
               <Typography sx={{ color: "#fffaf0" }}>{t("kontakt:info.owner.lines.0")}</Typography>
               {isAuthenticated ? (
                 <>

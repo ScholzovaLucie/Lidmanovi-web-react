@@ -1,24 +1,21 @@
 import React from "react";
-import {
-  Box,
-  Typography,
-} from "@mui/material";
+import { Box, Typography, ButtonBase } from "@mui/material";
 
 /**
  * Karta kategorie galerie.
  * Props:
  * - title: string
  * - titleNode?: React.ReactNode
- * - cover: string  // náhledový obrázek (z public)
+ * - cover: string  // náhledový obrázek
  * - onClick: () => void
  */
 export default function GalleryCategoryCard({ title, titleNode, cover, onClick, index }) {
   return (
-    <Box
-      component="button"
-      type="button"
+    <ButtonBase
+      component="div"
       onClick={onClick}
       sx={{
+        display: "block",
         width: "100%",
         height: "100%",
         border: 0,
@@ -39,7 +36,7 @@ export default function GalleryCategoryCard({ title, titleNode, cover, onClick, 
       }}
     >
       <Box
-        component="img"
+        component={cover ? "img" : "span"}
         src={cover}
         alt={title}
         loading="lazy"
@@ -80,6 +77,6 @@ export default function GalleryCategoryCard({ title, titleNode, cover, onClick, 
           {titleNode || <Typography>{title}</Typography>}
         </Box>
       </Box>
-    </Box>
+    </ButtonBase>
   );
 }

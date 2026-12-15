@@ -1,13 +1,6 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  AppBar,
-  Box,
-  IconButton,
-  Stack,
-  Toolbar,
-  useMediaQuery,
-} from "@mui/material";
+import { Link } from "react-router-dom";
+import { AppBar, Box, IconButton, Stack, Toolbar, useMediaQuery } from "@mui/material";
 import { Menu as MenuIcon, Close as CloseIcon } from "@mui/icons-material";
 import { DesktopHeader } from "./DesktopHeader";
 import { MobileMenu } from "./MobileMenu";
@@ -18,12 +11,9 @@ import { useGetAppSettingsQuery } from "../redux/api/appSettingsApi";
 export default function Header({ onLogin }) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const isDesktop = useMediaQuery("(min-width:1300px)");
-  const navigate = useNavigate();
   const { t } = useTranslation("global");
-  const { data: appSettings, isSuccess: areAppSettingsLoaded } =
-    useGetAppSettingsQuery();
-  const showLanguageSwitcher =
-    areAppSettingsLoaded && appSettings?.["languageSwitcher.enabled"] === true;
+  const { data: appSettings, isSuccess: areAppSettingsLoaded } = useGetAppSettingsQuery();
+  const showLanguageSwitcher = areAppSettingsLoaded && appSettings?.["languageSwitcher.enabled"] === true;
 
   React.useEffect(() => {
     if (!mobileMenuOpen || isDesktop) return undefined;
@@ -91,27 +81,25 @@ export default function Header({ onLogin }) {
               "@media (min-width:1300px)": { display: "none" },
             }}
           >
-            <Box
-              component="img"
-              src="logolidman.webp"
-              alt="U Lidmanů"
-              onClick={() => {
-                navigate("/");
-                setMobileMenuOpen(false);
-              }}
-              sx={{
-                height: 44,
-                maxWidth: "calc(100% - 56px)",
-                objectFit: "contain",
-                cursor: "pointer",
-              }}
-            />
+            <Link to="/" onClick={() => setMobileMenuOpen(false)}>
+              <Box
+                component="img"
+                src="/logolidman.webp"
+                alt="U Lidmanů"
+                sx={{
+                  height: 44,
+                  maxWidth: "calc(100vw - 80px)",
+                  objectFit: "contain",
+                  cursor: "pointer",
+                }}
+              />
+            </Link>
             <IconButton
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={
                 mobileMenuOpen
                   ? t("buttons.close", { defaultValue: "Zavřít" })
-                  : t("nav.openMenu", { defaultValue: "Otevřít menu" })
+                  : t("nav.openMenu", { defaultValue: "Otevřít menu" }) || "Otevřít menu"
               }
               aria-expanded={mobileMenuOpen}
               sx={{

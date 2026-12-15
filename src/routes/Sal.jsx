@@ -15,12 +15,5 @@ const content = {
 };
 
 export default function Sal() {
-  return (
-    <SalPage
-      ns="sal"
-      photoLocation="sal-uvod"
-      fallbackImage="/svatba/svatba3.webp"
-      content={content}
-    />
-  );
+  return <SalPage ns="sal" photoLocation="sal-uvod" content={content} />;
 }

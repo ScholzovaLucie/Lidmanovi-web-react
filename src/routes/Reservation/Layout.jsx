@@ -17,6 +17,9 @@ export default function Layout({ children }) {
   return (
     <>
       <Stack flex={1} minHeight={0}>
+        <Typography component="h1" variant="h4" align="center" sx={{ py: 1 }}>
+          {t("pageTitle", { defaultValue: "Rezervace ubytování" })}
+        </Typography>
         <AppBar
           position="sticky"
           sx={{
@@ -120,13 +123,9 @@ export default function Layout({ children }) {
                       {t("layout.selectedRooms")}
                     </Typography>
                     {values.rooms.length > 0 ? (
-                      values.rooms.map((room) => (
-                        <Typography key={room.id}>{room.name}</Typography>
-                      ))
+                      values.rooms.map((room) => <Typography key={room.id}>{room.name}</Typography>)
                     ) : (
-                      <Typography color="text.secondary">
-                        {t("layout.noRoomSelected")}
-                      </Typography>
+                      <Typography color="text.secondary">{t("layout.noRoomSelected")}</Typography>
                     )}
                   </Stack>
                 </Stack>

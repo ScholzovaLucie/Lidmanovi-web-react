@@ -1,10 +1,4 @@
-import {
-  Button,
-  IconButton,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Button, IconButton, Stack, TextField, Typography } from "@mui/material";
 import AppCard from "../../../components/containers/AppCard";
 import { DatePicker } from "@mui/x-date-pickers";
 import MenuDecorator from "../../../components/decorators/MenuDecorator";
@@ -25,21 +19,17 @@ import { useEffect } from "react";
 
 export default function TermSelect() {
   const { t } = useTranslation("rezervace");
-  const { step, increaseStep, decreaseStep, setStep } = useReservationContext();
+  const { increaseStep } = useReservationContext();
   const { enqueueSnackbar } = useSnackbar();
   const reservationState = useSelector((state) => state.reservation);
   const dispatch = useDispatch();
   const values = reservationState.values;
   const errors = reservationState.errors;
   const checkInDate = values.check_in_date ? dayjs(values.check_in_date) : null;
-  const checkOutDate = values.check_out_date
-    ? dayjs(values.check_out_date)
-    : null;
+  const checkOutDate = values.check_out_date ? dayjs(values.check_out_date) : null;
 
   const handleNextStep = async () => {
-    const { isValid, validationErrors } = await dispatch(
-      validateTermAndGuests(),
-    );
+    const { isValid, validationErrors } = await dispatch(validateTermAndGuests());
 
     if (!isValid) {
       validationErrors.map((error) => {
@@ -58,14 +48,10 @@ export default function TermSelect() {
   }, []);
 
   return (
-    <Stack
-      flex={1}
-      alignItems={"center"}
-      justifyContent={"center"}
-      p={3}
-      spacing={4}
-    >
-      <Typography variant="h4">{t("term.title")}</Typography>
+    <Stack flex={1} alignItems={"center"} justifyContent={"center"} p={3} spacing={4}>
+      <Typography component="h2" variant="h4">
+        {t("term.title")}
+      </Typography>
 
       <AppCard>
         <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
@@ -74,22 +60,15 @@ export default function TermSelect() {
             disablePast
             value={checkInDate}
             onChange={(value) => {
-              const formattedCheckIn = value
-                ? value.format("YYYY-MM-DD")
-                : null;
+              const formattedCheckIn = value ? value.format("YYYY-MM-DD") : null;
               const nextPayload = { check_in_date: formattedCheckIn };
 
               if (!formattedCheckIn) {
                 nextPayload.check_out_date = null;
               } else {
-                const currentCheckOut = values.check_out_date
-                  ? dayjs(values.check_out_date)
-                  : null;
+                const currentCheckOut = values.check_out_date ? dayjs(values.check_out_date) : null;
 
-                if (
-                  !currentCheckOut ||
-                  !currentCheckOut.isAfter(value, "day")
-                ) {
+                if (!currentCheckOut || !currentCheckOut.isAfter(value, "day")) {
                   nextPayload.check_out_date = formattedCheckIn;
                 }
               }
@@ -121,23 +100,14 @@ export default function TermSelect() {
           <MenuDecorator
             menuContent={
               <Stack>
-                <Stack
-                  p={2}
-                  direction={"row"}
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={1}
-                >
+                <Stack p={2} direction={"row"} alignItems="center" justifyContent="space-between" spacing={1}>
                   <Typography>{t("common.adults")}</Typography>
                   <Stack direction={"row"} alignItems="center" spacing={1}>
                     <IconButton
                       onClick={() =>
                         dispatch(
                           updateReservation({
-                            num_adults: Math.max(
-                              0,
-                              (values.num_adults || 0) - 1,
-                            ),
+                            num_adults: Math.max(0, (values.num_adults || 0) - 1),
                           }),
                         )
                       }
@@ -158,23 +128,14 @@ export default function TermSelect() {
                     </IconButton>
                   </Stack>
                 </Stack>
-                <Stack
-                  p={2}
-                  direction={"row"}
-                  alignItems="center"
-                  justifyContent="space-between"
-                  spacing={1}
-                >
+                <Stack p={2} direction={"row"} alignItems="center" justifyContent="space-between" spacing={1}>
                   <Typography>{t("common.children")}</Typography>
                   <Stack direction={"row"} alignItems="center" spacing={1}>
                     <IconButton
                       onClick={() =>
                         dispatch(
                           updateReservation({
-                            num_children: Math.max(
-                              0,
-                              (values.num_children || 0) - 1,
-                            ),
+                            num_children: Math.max(0, (values.num_children || 0) - 1),
                           }),
                         )
                       }
@@ -218,12 +179,7 @@ export default function TermSelect() {
           </MenuDecorator>
         </Stack>
       </AppCard>
-      <Button
-        variant="contained"
-        size="large"
-        sx={{ maxWidth: "300px" }}
-        onClick={handleNextStep}
-      >
+      <Button variant="contained" size="large" sx={{ maxWidth: "300px" }} onClick={handleNextStep}>
         {t("term.cta")}
       </Button>
     </Stack>

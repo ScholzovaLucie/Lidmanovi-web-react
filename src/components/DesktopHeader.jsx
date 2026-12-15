@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
 import { KeyboardArrowDown } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
@@ -18,7 +18,9 @@ const navLinkSx = {
   "&::after": {
     content: '""',
     position: "absolute",
-    left: 8, right: 8, bottom: 8,
+    left: 8,
+    right: 8,
+    bottom: 8,
     height: 2,
     bgcolor: "primary.main",
     transform: "scaleX(0)",
@@ -138,21 +140,36 @@ const NavButtonWithChildren = ({ to, label, end, items }) => (
 );
 
 export function DesktopHeader({ navItems = [], showLanguageSwitcher = false }) {
-  const navigate = useNavigate();
   const { i18n } = useTranslation("global");
   const primaryNavItems = navItems.filter(({ to }) => to !== "/rezervace");
   const reservationItem = navItems.find(({ to }) => to === "/rezervace");
   const activeLang = String(i18n.resolvedLanguage || i18n.language || "cs").split("-")[0];
 
   return (
-    <Box sx={{ display: "none", "@media (min-width:1300px)": { display: "flex" }, width: "100%", alignItems: "center", minHeight: 62 }}>
-      <Box
-        component="img"
-        src="logolidman.webp"
-        alt="U Lidmanů"
-        onClick={() => navigate("/")}
-        sx={{ cursor: "pointer", minWidth: 190, pr: 2, userSelect: "none", height: 48, objectFit: "contain" }}
-      />
+    <Box
+      sx={{
+        display: "none",
+        "@media (min-width:1300px)": { display: "flex" },
+        width: "100%",
+        alignItems: "center",
+        minHeight: 62,
+      }}
+    >
+      <NavLink to="/">
+        <Box
+          component="img"
+          src="/logolidman.webp"
+          alt="U Lidmanů"
+          sx={{
+            cursor: "pointer",
+            minWidth: 190,
+            pr: 2,
+            userSelect: "none",
+            height: 48,
+            objectFit: "contain",
+          }}
+        />
+      </NavLink>
 
       <Box sx={{ flexGrow: 1, display: "flex", justifyContent: "center", px: 3 }}>
         <Box component="nav" sx={{ display: "flex", alignItems: "center", gap: 2.4 }}>
@@ -166,7 +183,9 @@ export function DesktopHeader({ navItems = [], showLanguageSwitcher = false }) {
         </Box>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 260, justifyContent: "flex-end" }}>
+      <Box
+        sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 260, justifyContent: "flex-end" }}
+      >
         {showLanguageSwitcher && (
           <Box sx={{ display: "flex", gap: 1 }}>
             {langOptions.map(({ code, label }) => (
@@ -177,8 +196,14 @@ export function DesktopHeader({ navItems = [], showLanguageSwitcher = false }) {
                 title={label}
                 onClick={() => i18n.changeLanguage(code)}
                 sx={{
-                  border: 0, p: 0, m: 0, background: "none", cursor: "pointer",
-                  fontFamily: "inherit", fontSize: "0.76rem", letterSpacing: 0,
+                  border: 0,
+                  p: 0,
+                  m: 0,
+                  background: "none",
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  fontSize: "0.76rem",
+                  letterSpacing: 0,
                   textTransform: "uppercase",
                   color: activeLang === code ? "text.primary" : "text.secondary",
                   "&:hover": { color: "text.primary" },

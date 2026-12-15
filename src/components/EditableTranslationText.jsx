@@ -52,6 +52,7 @@ export default function EditableTranslationText({
   ns,
   i18nKey,
   variant = "body1",
+  component,
   sx,
   paragraph = false,
   multilineRows = 2,
@@ -60,19 +61,12 @@ export default function EditableTranslationText({
   fallback,
 }) {
   const { t } = useTranslation(ns);
-  const {
-    isAuthenticated,
-    isInlineEditing,
-    getInlineValue,
-    setInlineValue,
-    entryTypeMap,
-  } = useEditorialEditor();
+  const { isAuthenticated, isInlineEditing, getInlineValue, setInlineValue, entryTypeMap } =
+    useEditorialEditor();
 
   const translated = t(i18nKey, { returnObjects: true, defaultValue: fallback });
   const raw =
-    fallback !== undefined && (isEmptyValue(translated) || translated === i18nKey)
-      ? fallback
-      : translated;
+    fallback !== undefined && (isEmptyValue(translated) || translated === i18nKey) ? fallback : translated;
   const isArray = Array.isArray(raw) || !!entryTypeMap[`${ns}.${i18nKey}`];
   const compositeKey = `${ns}.${i18nKey}`;
   const mergedValue = normalizeValue(getInlineValue(compositeKey, raw), raw);
@@ -89,6 +83,7 @@ export default function EditableTranslationText({
             <Typography
               key={`${compositeKey}-${idx}`}
               variant={variant}
+              component={component}
               sx={[{ whiteSpace: "pre-wrap", tabSize: 4 }, ...(Array.isArray(sx) ? sx : [sx])]}
               paragraph={paragraphs || paragraph}
               align={align}
@@ -103,6 +98,7 @@ export default function EditableTranslationText({
     return (
       <Typography
         variant={variant}
+        component={component}
         sx={[{ whiteSpace: "pre-wrap", tabSize: 4 }, ...(Array.isArray(sx) ? sx : [sx])]}
         paragraph={paragraph}
         align={align}
@@ -112,9 +108,7 @@ export default function EditableTranslationText({
     );
   }
 
-  const fieldValue = normalizedLines
-    ? normalizedLines.join("\n")
-    : String(mergedValue ?? "");
+  const fieldValue = normalizedLines ? normalizedLines.join("\n") : String(mergedValue ?? "");
 
   const updateValue = (nextRaw) => {
     if (isArray) {

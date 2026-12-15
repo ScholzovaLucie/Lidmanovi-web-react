@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
 
-Disallow: /admin
-Disallow: /gdpr
-
 Sitemap: https://www.ulidmanu.cz/sitemap.xml

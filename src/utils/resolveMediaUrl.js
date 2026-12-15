@@ -1,7 +1,8 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+export const apiBase = (
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000" : "/")
+).replace(/\/+$/, "");
 
 export function resolveMediaUrl(url) {
-  if (!url) return url;
-  if (/^https?:\/\//.test(url) || url.startsWith("data:")) return url;
-  return `${API_BASE_URL}${url.startsWith("/") ? "" : "/"}${url}`;
+  if (!url || /^(https?:\/\/|data:|blob:)/.test(url)) return url;
+  return apiBase + "/" + url.replace(/^\/+/, "");
 }

@@ -42,9 +42,7 @@ export default function FullBleedTiles({
 
   const toParagraphs = (txt) => {
     if (!txt) return [];
-    const normalized = txt
-      .replace(/<br\s*\/?>/gi, "\n\n")
-      .replace(/\r\n/g, "\n");
+    const normalized = txt.replace(/<br\s*\/?>/gi, "\n\n").replace(/\r\n/g, "\n");
     return normalized
       .split(/\n{2,}/)
       .map((s) => s.trim())
@@ -57,19 +55,18 @@ export default function FullBleedTiles({
     return p.startsWith("/") ? p : `/${p}`;
   };
 
-  const renderText = (item, idx) => {
+  const renderText = (item) => {
     const textAlign = variant === "cards" ? "center" : "left";
     const paras =
-      Array.isArray(item.paragraphs) && item.paragraphs.length
-        ? item.paragraphs
-        : toParagraphs(item.text);
+      Array.isArray(item.paragraphs) && item.paragraphs.length ? item.paragraphs : toParagraphs(item.text);
 
     return (
       <>
         {item.titleKey ? (
           <EditableTranslationText
-            ns={item.ns || translationNamespace}
+            ns={item.titleNs || item.ns || translationNamespace}
             i18nKey={item.titleKey}
+            component="h2"
             variant={variant === "cards" ? "h3" : "h2"}
             sx={{ mb: 1.5, textAlign }}
             align={textAlign}
@@ -111,11 +108,7 @@ export default function FullBleedTiles({
           />
         ) : (
           (paras.length ? paras : [item.text].filter(Boolean)).map((p, i) => (
-            <Typography
-              key={i}
-              sx={{ color: "text.secondary", textAlign }}
-              paragraph
-            >
+            <Typography key={i} sx={{ color: "text.secondary", textAlign }} paragraph>
               {p}
             </Typography>
           ))
@@ -195,8 +188,8 @@ export default function FullBleedTiles({
                   <PhotoEditBadge location={item.photoLocation} sx={{ top: 8, left: 8 }} />
                 )}
                 <Box
-                  component="img"
-                  src={toPublic(item.image)}
+                  component={item.image ? "img" : "div"}
+                  src={item.image ? toPublic(item.image) : undefined}
                   alt={item.imageAlt || item.title || ""}
                   loading="lazy"
                   decoding="async"
@@ -221,7 +214,7 @@ export default function FullBleedTiles({
                   >
                     {String(idx + 1).padStart(2, "0")}
                   </Typography>
-                  {renderText(item, idx)}
+                  {renderText(item)}
                 </Box>
               </Box>
             ))}
@@ -263,10 +256,10 @@ export default function FullBleedTiles({
               outline: isAuthenticated ? "1px dashed" : "none",
               outlineColor: isAuthenticated ? "secondary.main" : "transparent",
               display: "flex",
-                flexDirection: {
-                  xs: "column",
-                  md: imageOnLeft ? "row" : "row-reverse",
-                },
+              flexDirection: {
+                xs: "column",
+                md: imageOnLeft ? "row" : "row-reverse",
+              },
               alignItems: "stretch",
               background: "background.default",
             }}
@@ -290,9 +283,7 @@ export default function FullBleedTiles({
                 Editovatelný blok
               </Box>
             )}
-            {item.photoLocation && (
-              <PhotoEditBadge location={item.photoLocation} sx={{ top: 8, left: 8 }} />
-            )}
+            {item.photoLocation && <PhotoEditBadge location={item.photoLocation} sx={{ top: 8, left: 8 }} />}
             {/* Obrázek jako background */}
             <Box
               role="img"
@@ -304,9 +295,9 @@ export default function FullBleedTiles({
                 ...(fluidHeight
                   ? { aspectRatio: { xs: imageAspect.xs, md: "16 / 10" } } // výška z poměru stran
                   : minHeight
-                  ? { minHeight } // pevná minimální výška
-                  : { minHeight: { xs: 300, md: 360 } }), // fallback, když nic nezadáš
-                backgroundImage: `url(${toPublic(item.image)})`,
+                    ? { minHeight } // pevná minimální výška
+                    : { minHeight: { xs: 300, md: 360 } }), // fallback, když nic nezadáš
+                backgroundImage: item.image ? `url(${toPublic(item.image)})` : "none",
                 backgroundSize: bgSize,
                 backgroundPosition: bgPosition,
                 backgroundRepeat: "no-repeat",
@@ -345,7 +336,7 @@ export default function FullBleedTiles({
                   {String(idx + 1).padStart(2, "0")}
                 </Typography>
 
-                {renderText(item, idx)}
+                {renderText(item)}
               </Container>
             </Box>
           </Box>

@@ -1,3 +1,4 @@
+import { apiBase } from "../utils/resolveMediaUrl.js";
 // Custom i18next backend — loads translations from the CMS API.
 // Each namespace maps to a CMS path; language is passed as ?lang= param.
 //
@@ -27,11 +28,7 @@ function fetchTranslations(baseUrl, route, language) {
   return fetch(url)
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((data) => {
-      const payload = Array.isArray(data)
-        ? data[0]
-        : Array.isArray(data?.results)
-          ? data.results[0]
-          : data;
+      const payload = Array.isArray(data) ? data[0] : Array.isArray(data?.results) ? data.results[0] : data;
       return payload?.content_json ?? {};
     });
 }
@@ -52,10 +49,7 @@ function readPersisted(cacheKey) {
 function writePersisted(cacheKey, translations) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(
-      STORAGE_PREFIX + cacheKey,
-      JSON.stringify({ translations, ts: Date.now() }),
-    );
+    window.localStorage.setItem(STORAGE_PREFIX + cacheKey, JSON.stringify({ translations, ts: Date.now() }));
   } catch {
     // localStorage plný/nedostupný - v paměti cache pořád funguje
   }
@@ -76,10 +70,7 @@ class CmsBackend {
   static type = "backend";
 
   init(_services, options) {
-    this.baseUrl =
-      options?.baseUrl ||
-      import.meta.env.VITE_API_URL ||
-      "http://localhost:8000";
+    this.baseUrl = options?.baseUrl || apiBase || "/";
   }
 
   read(language, namespace, callback) {

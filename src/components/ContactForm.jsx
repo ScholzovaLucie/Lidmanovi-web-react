@@ -42,8 +42,7 @@ export default function ContactForm({
   sx = {},
 }) {
   const { t } = useTranslation(translationNamespace || undefined);
-  const tt = (key, fallback) =>
-    translationNamespace ? t(key, { defaultValue: fallback }) : fallback;
+  const tt = (key, fallback) => (translationNamespace ? t(key, { defaultValue: fallback }) : fallback);
 
   const initialForm = React.useMemo(
     () => ({
@@ -54,7 +53,7 @@ export default function ContactForm({
       consent: !requireConsent, // pokud není vyžadován, považuj za odškrtnutý
       hp: "", // honeypot
     }),
-    [defaultSubject, requireConsent]
+    [defaultSubject, requireConsent],
   );
 
   const [form, setForm] = React.useState(initialForm);
@@ -71,26 +70,18 @@ export default function ContactForm({
     const { name, value, type, checked } = e.target;
     setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
   };
-  const handleBlur = (e) =>
-    setTouched((t) => ({ ...t, [e.target.name]: true }));
+  const handleBlur = (e) => setTouched((t) => ({ ...t, [e.target.name]: true }));
 
   const validate = () => {
     const e = {};
-    if (!form.userName.trim())
-      e.userName = tt("form.errors.name", "Zadejte prosím jméno.");
-    if (!form.userEmail.trim())
-      e.userEmail = tt("form.errors.emailRequired", "Zadejte prosím e-mail.");
+    if (!form.userName.trim()) e.userName = tt("form.errors.name", "Zadejte prosím jméno.");
+    if (!form.userEmail.trim()) e.userEmail = tt("form.errors.emailRequired", "Zadejte prosím e-mail.");
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.userEmail))
       e.userEmail = tt("form.errors.emailInvalid", "Neplatný formát e-mailu.");
-    if (!form.subject.trim())
-      e.subject = tt("form.errors.subject", "Zadejte prosím předmět.");
-    if (!form.zprava.trim())
-      e.zprava = tt("form.errors.message", "Napište prosím zprávu.");
+    if (!form.subject.trim()) e.subject = tt("form.errors.subject", "Zadejte prosím předmět.");
+    if (!form.zprava.trim()) e.zprava = tt("form.errors.message", "Napište prosím zprávu.");
     if (requireConsent && !form.consent)
-      e.consent = tt(
-        "form.errors.consent",
-        "Potvrďte prosím souhlas se zpracováním.",
-      );
+      e.consent = tt("form.errors.consent", "Potvrďte prosím souhlas se zpracováním.");
     setErrors(e);
     return e;
   };
@@ -117,7 +108,7 @@ export default function ContactForm({
         });
       } else if (useMailto) {
         const body = encodeURIComponent(
-          `Jméno: ${form.userName}\nE-mail: ${form.userEmail}\n\n${form.zprava}`
+          `Jméno: ${form.userName}\nE-mail: ${form.userEmail}\n\n${form.zprava}`,
         );
         const subject = encodeURIComponent(form.subject);
         window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`;
@@ -142,10 +133,7 @@ export default function ContactForm({
       setSnack({
         open: true,
         type: "error",
-        msg: tt(
-          "form.errors.generic",
-          "Odeslání se nezdařilo. Zkuste to prosím znovu.",
-        ),
+        msg: tt("form.errors.generic", "Odeslání se nezdařilo. Zkuste to prosím znovu."),
       });
     } finally {
       setLoading(false);
@@ -155,13 +143,7 @@ export default function ContactForm({
   const FormInner = (
     <Box component="form" noValidate onSubmit={handleSubmit}>
       {/* Honeypot (antispam) */}
-      <input
-        type="text"
-        name="hp"
-        value={form.hp}
-        onChange={handleChange}
-        style={{ display: "none" }}
-      />
+      <input type="text" name="hp" value={form.hp} onChange={handleChange} style={{ display: "none" }} />
 
       {/* VŠE POD SEBOU */}
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -222,12 +204,7 @@ export default function ContactForm({
           <>
             <FormControlLabel
               control={
-                <Checkbox
-                  name="consent"
-                  checked={form.consent}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                />
+                <Checkbox name="consent" checked={form.consent} onChange={handleChange} onBlur={handleBlur} />
               }
               label={
                 <span>
@@ -254,9 +231,7 @@ export default function ContactForm({
           startIcon={loading ? <CircularProgress size={18} /> : null}
           sx={{ alignSelf: "flex-start" }}
         >
-          {loading
-            ? tt("form.sending", "Odesílám…")
-            : tt("form.labels.send", "Odeslat")}
+          {loading ? tt("form.sending", "Odesílám…") : tt("form.labels.send", "Odeslat")}
         </Button>
       </Box>
     </Box>
@@ -266,7 +241,7 @@ export default function ContactForm({
     <>
       <Container
         id="kontakt-form"
-        maxWidth={false}
+        maxWidth={maxWidth}
         sx={{
           width: { xs: "100%", sm: "100%" },
           maxWidth: contentMaxWidth || "none",
@@ -281,13 +256,16 @@ export default function ContactForm({
             width: "100%",
             p: { xs: 2, md: 3 },
             borderRadius: 2,
-            boxShadow: (theme) => `0 1px 4px ${theme.palette.mode === 'light' ? 'rgba(0,0,0,0.04)' : 'rgba(0,0,0,0.2)'}`,
+            boxShadow: (theme) =>
+              `0 1px 4px ${theme.palette.mode === "light" ? "rgba(0,0,0,0.04)" : "rgba(0,0,0,0.2)"}`,
             ...sx,
           }}
         >
-          <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
-            {title}
-          </Typography>
+          {title && (
+            <Typography component="h2" variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
+              {title}
+            </Typography>
+          )}
           {FormInner}
         </Paper>
       </Container>

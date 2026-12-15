@@ -1,3 +1,4 @@
+import { apiBase } from "../utils/resolveMediaUrl.js";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import CmsBackend from "./cmsBackend.js";
@@ -25,7 +26,7 @@ i18n
     defaultNS: "global",
     interpolation: { escapeValue: false },
     backend: {
-      baseUrl: import.meta.env.VITE_API_URL || "http://localhost:8000",
+      baseUrl: apiBase || "/",
     },
     react: {
       useSuspense: true,

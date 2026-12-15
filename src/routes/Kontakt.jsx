@@ -51,8 +51,6 @@ function ContactLinkValue({ ns, urlKey, urlFallback, children }) {
 export default function Kontakt() {
   const { t } = useTranslation(["kontakt", "global"]);
   const googleRating = useGoogleRating();
-  const asset = (path) =>
-    `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
 
   const contactEntries = [
     {
@@ -81,11 +79,7 @@ export default function Kontakt() {
       ),
       value: (
         <ContactLinkValue ns="kontakt" urlKey="info.instagram.url" urlFallback={INSTAGRAM_URL}>
-          <EditableTranslationText
-            ns="kontakt"
-            i18nKey="info.instagram.label"
-            fallback="@pensionulidmanu"
-          />
+          <EditableTranslationText ns="kontakt" i18nKey="info.instagram.label" fallback="@pensionulidmanu" />
         </ContactLinkValue>
       ),
     },
@@ -173,12 +167,7 @@ export default function Kontakt() {
                 py: { xs: 4.5, md: 7 },
               }}
             >
-              <EditableTranslationText
-                ns="kontakt"
-                i18nKey="pageTitle"
-                variant="h1"
-                sx={{ mb: 1 }}
-              />
+              <EditableTranslationText ns="kontakt" i18nKey="pageTitle" variant="h1" sx={{ mb: 1 }} />
               <EditableTranslationText
                 ns="kontakt"
                 i18nKey="subtitle"
@@ -273,6 +262,7 @@ export default function Kontakt() {
                 />
                 <EditableTranslationText
                   ns="kontakt"
+                  component="h2"
                   i18nKey="form.heading"
                   variant="h1"
                   sx={{
@@ -380,16 +370,8 @@ export default function Kontakt() {
             gap: 2,
           }}
         >
-          <Box
-            component="img"
-            src={asset("/logo_colour_pantone.webp")}
-            alt={t("credit.alt")}
-            sx={{ height: 38 }}
-          />
-          <Typography
-            id="kraj_text"
-            sx={{ color: "text.secondary", textAlign: "center" }}
-          >
+          <Box component="img" src="/logo_colour_pantone.webp" alt={t("credit.alt")} sx={{ height: 38 }} />
+          <Typography id="kraj_text" sx={{ color: "text.secondary", textAlign: "center" }}>
             {t("credit.text")}
           </Typography>
         </Box>

@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL}
+        SEO_CMS_URL: ${SEO_CMS_URL:-}
     ports:
       - "3001:80"
     container_name: ulidmanu-fe

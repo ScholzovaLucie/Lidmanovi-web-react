@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  Box,
-  Dialog,
-  IconButton,
-  ButtonBase,
-  Typography,
-} from "@mui/material";
+import { Box, Dialog, IconButton, ButtonBase, Typography } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -14,7 +8,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
  * Lightbox s miniaturami
  * Props:
  * - open, onClose
- * - images: string[]           // cesty z public (začni "/")
+ * - images: string[]           // adresy z API
  * - alts?: string[]            // alt texty, paralelní pole k images
  * - startIndex?: number
  * - showThumbnails?: boolean   // default true
@@ -24,6 +18,7 @@ export default function GalleryLightbox({
   open,
   onClose,
   images = [],
+  thumbnails = [],
   alts = [],
   startIndex = 0,
   showThumbnails = true,
@@ -38,18 +33,15 @@ export default function GalleryLightbox({
 
   React.useEffect(() => {
     if (!open || count < 2) return;
-    const preloadIndexes = [
-      (index + 1) % count,
-      (index - 1 + count) % count,
-    ];
+    const preloadIndexes = [(index + 1) % count, (index - 1 + count) % count];
     preloadIndexes.forEach((i) => {
       const img = new Image();
       img.src = images[i];
     });
   }, [count, images, index, open]);
 
-  const prev = () => setIndex((i) => (i - 1 + count) % count);
-  const next = () => setIndex((i) => (i + 1) % count);
+  const prev = React.useCallback(() => setIndex((i) => (i - 1 + count) % count), [count]);
+  const next = React.useCallback(() => setIndex((i) => (i + 1) % count), [count]);
 
   // klávesy
   React.useEffect(() => {
@@ -61,7 +53,7 @@ export default function GalleryLightbox({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, prev, next, onClose]);
 
   // refs pro automatické centrování aktivní miniatury
   const stripRef = React.useRef(null);
@@ -126,9 +118,7 @@ export default function GalleryLightbox({
           justifyContent: "center",
           px: { xs: 1.5, md: 8, lg: 11 },
           pt: { xs: 8, md: 9 },
-          pb: showThumbnails
-            ? { xs: "118px", md: "138px" }
-            : { xs: 4, md: 6 },
+          pb: showThumbnails ? { xs: "118px", md: "138px" } : { xs: 4, md: 6 },
         }}
       >
         <Box
@@ -278,23 +268,19 @@ export default function GalleryLightbox({
                   transition:
                     "opacity 160ms ease, transform 160ms ease, outline-color 160ms ease, box-shadow 160ms ease",
                   outline: active ? "2px solid" : "1px solid",
-                  outlineColor: active
-                    ? "#c8b28f"
-                    : "rgba(226, 214, 194, 0.2)",
+                  outlineColor: active ? "#c8b28f" : "rgba(226, 214, 194, 0.2)",
                   boxShadow: active
                     ? "0 0 0 1px rgba(248,244,236,0.1), 0 12px 28px rgba(0,0,0,0.34)"
                     : "none",
                   "&:hover": {
                     opacity: 1,
-                    outlineColor: active
-                      ? "#c8b28f"
-                      : "rgba(226, 214, 194, 0.46)",
+                    outlineColor: active ? "#c8b28f" : "rgba(226, 214, 194, 0.46)",
                   },
                 }}
               >
                 <Box
                   component="img"
-                  src={src}
+                  src={thumbnails[i] || src}
                   alt={alts[i] || ""}
                   loading="lazy"
                   sx={{

@@ -21,35 +21,17 @@ import PhotoLocationEditor from "../components/PhotoLocationEditor.jsx";
 import { usePhotoSequence } from "../hooks/usePhotoSequence.js";
 import { useEditorialEditor } from "../context/editorialEditorContext";
 
-const asset = (path) =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, "")}`;
-
 export default function AccommodationPackages() {
   const { t } = useTranslation("balicky");
-  const {
-    isAuthenticated,
-    isInlineEditing,
-    getInlineValue,
-    listContentKeys,
-    setInlineValue,
-  } = useEditorialEditor();
+  const { isAuthenticated, isInlineEditing, getInlineValue, listContentKeys, setInlineValue } =
+    useEditorialEditor();
   const [open, setOpen] = React.useState(false);
   const [active, setActive] = React.useState(null);
-  const { urls: packageImages } = usePhotoSequence("balicky-obrazky", [
-    asset("/pobytoveBalicky/b4387.webp"),
-    asset("/pobytoveBalicky/b4460.webp"),
-    asset("/pobytoveBalicky/b4345.webp"),
-    asset("/pobytoveBalicky/br1560.webp"),
-  ]);
+  const { urls: packageImages } = usePhotoSequence("balicky-obrazky");
 
-  const rawOrder = getInlineValue(
-    "balicky.packagesOrder",
-    t("packagesOrder", { returnObjects: true }),
-  );
+  const rawOrder = getInlineValue("balicky.packagesOrder", t("packagesOrder", { returnObjects: true }));
   const packageIds = Array.isArray(rawOrder)
-    ? rawOrder
-        .map((id) => String(id).trim())
-        .filter((id) => /^b\d+$/.test(id))
+    ? rawOrder.map((id) => String(id).trim()).filter((id) => /^b\d+$/.test(id))
     : [];
 
   const resolvedPackageIds = packageIds.length
@@ -60,24 +42,20 @@ export default function AccommodationPackages() {
           .filter(Boolean);
         const filtered = keys.filter((id) => /^b\d+$/.test(id));
         if (!filtered.length) return ["b1", "b2", "b3"];
-        return Array.from(new Set(filtered)).sort(
-          (a, b) => Number(a.slice(1)) - Number(b.slice(1)),
-        );
+        return Array.from(new Set(filtered)).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
       })();
 
   const packages = resolvedPackageIds.map((id, index) => ({
     id,
-    image: packageImages[index % packageImages.length],
+    image: packageImages[index],
   }));
 
-  const featuredPackage = packages[0] || null;
-  const remainingPackages = featuredPackage ? packages.slice(1) : [];
-
   const handleAddPackage = () => {
-    const nextNumber = resolvedPackageIds.reduce((max, id) => {
-      const num = Number(id.slice(1));
-      return Number.isNaN(num) ? max : Math.max(max, num);
-    }, 0) + 1;
+    const nextNumber =
+      resolvedPackageIds.reduce((max, id) => {
+        const num = Number(id.slice(1));
+        return Number.isNaN(num) ? max : Math.max(max, num);
+      }, 0) + 1;
     const nextId = `b${nextNumber}`;
 
     setInlineValue(`balicky.cards.${nextId}.title`, "Nový pobytový balíček");
@@ -90,7 +68,7 @@ export default function AccommodationPackages() {
 
     setActive({
       id: nextId,
-      image: packageImages[(nextNumber - 1) % packageImages.length],
+      image: packageImages[resolvedPackageIds.length],
     });
     setOpen(true);
   };
@@ -113,19 +91,11 @@ export default function AccommodationPackages() {
     <>
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
         <Box sx={{ textAlign: "center", mb: { xs: 4, md: 5 } }}>
-          <EditableTranslationText
-            ns="balicky"
-            i18nKey="pageTitle"
-            variant="h1"
-          />
+          <EditableTranslationText ns="balicky" i18nKey="pageTitle" variant="h1" />
         </Box>
         {isAuthenticated && isInlineEditing && (
           <Box sx={{ mb: 3 }}>
-            <PhotoLocationEditor
-              location="balicky-obrazky"
-              label="Fotky balíčků"
-              compact
-            />
+            <PhotoLocationEditor location="balicky-obrazky" label="Fotky balíčků" compact />
           </Box>
         )}
         {isAuthenticated && isInlineEditing && (
@@ -148,76 +118,6 @@ export default function AccommodationPackages() {
           </Box>
         )}
 
-        {false && featuredPackage && (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-              border: "1px solid rgba(85,116,143,0.12)",
-              background: "rgba(255,255,255,0.98)",
-              overflow: "hidden",
-              mb: { xs: 4, md: 5 },
-            }}
-          >
-            <Box
-              sx={{
-                minHeight: { xs: 300, md: 460 },
-                backgroundImage: `url(${featuredPackage.image})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
-            />
-            <Box
-              sx={{
-                p: { xs: 3, md: 4.5 },
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "center",
-              }}
-            >
-              <Box sx={{ mb: 1.5 }}>
-                <EditableTranslationText
-                  ns="balicky"
-                  i18nKey={`cards.${featuredPackage.id}.title`}
-                  variant="h2"
-                  multilineRows={3}
-                />
-              </Box>
-              <EditableTranslationText
-                ns="balicky"
-                i18nKey={`packages.${featuredPackage.id}.description`}
-                variant="body1"
-                paragraphs
-                multilineRows={5}
-                sx={{ color: "text.secondary", mb: 2.5 }}
-              />
-              <Box
-                sx={{
-                  py: 2,
-                  borderTop: "1px solid rgba(85,116,143,0.12)",
-                  borderBottom: "1px solid rgba(85,116,143,0.12)",
-                  mb: 2.5,
-                }}
-              >
-                <EditableTranslationText
-                  ns="balicky"
-                  i18nKey={`packages.${featuredPackage.id}.price`}
-                  variant="body1"
-                  paragraphs
-                  multilineRows={4}
-                />
-              </Box>
-              <Button
-                variant="outlined"
-                onClick={() => handleOpen(featuredPackage)}
-                sx={{ alignSelf: "flex-start" }}
-              >
-                Detail balíčku
-              </Button>
-            </Box>
-          </Box>
-        )}
-
         <Box
           sx={{
             width: "100%",
@@ -230,41 +130,57 @@ export default function AccommodationPackages() {
             gap: 3,
           }}
         >
-          {packages.map(
-            (pkg, index) => (
-              <Box
-                key={pkg.id}
-                sx={{
-                  width: "100%",
-                  display: "flex",
-                  justifyContent: "center",
-                }}
-              >
-                <PackageCard
-                  index={index}
-                  titleNode={
+          {packages.map((pkg, index) => (
+            <Box
+              key={pkg.id}
+              sx={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              <PackageCard
+                index={index}
+                titleNode={
+                  <EditableTranslationText
+                    ns="balicky"
+                    i18nKey={`cards.${pkg.id}.title`}
+                    component="h2"
+                    variant="subtitle1"
+                    multilineRows={3}
+                    sx={{
+                      textAlign: "left",
+                      fontFamily: '"Cormorant Garamond", Georgia, serif',
+                      fontSize: { xs: "1.5rem", md: "1.7rem" },
+                      fontWeight: 400,
+                      lineHeight: 1.12,
+                      letterSpacing: 0,
+                      textTransform: "none",
+                    }}
+                  />
+                }
+                summary={
+                  <Box sx={{ mt: 1.5 }}>
                     <EditableTranslationText
                       ns="balicky"
-                      i18nKey={`cards.${pkg.id}.title`}
-                      variant="subtitle1"
-                      multilineRows={3}
-                      sx={{
-                        textAlign: "left",
-                        fontFamily: '"Cormorant Garamond", Georgia, serif',
-                        fontSize: { xs: "1.5rem", md: "1.7rem" },
-                        fontWeight: 400,
-                        lineHeight: 1.12,
-                        letterSpacing: 0,
-                        textTransform: "none",
-                      }}
+                      i18nKey={`packages.${pkg.id}.description`}
+                      fallback=""
+                      variant="body2"
+                      sx={{ color: "text.secondary", mb: 1 }}
                     />
-                  }
-                  image={pkg.image}
-                  onClick={() => handleOpen(pkg)}
-                />
-              </Box>
-            ),
-          )}
+                    <EditableTranslationText
+                      ns="balicky"
+                      i18nKey={`packages.${pkg.id}.price`}
+                      fallback=""
+                      sx={{ fontWeight: 600, color: "primary.dark" }}
+                    />
+                  </Box>
+                }
+                image={pkg.image}
+                onClick={() => handleOpen(pkg)}
+              />
+            </Box>
+          ))}
         </Box>
       </Container>
 
@@ -286,8 +202,8 @@ export default function AccommodationPackages() {
             <Box
               sx={{
                 position: "relative",
-                height: { xs: 420, md: 560 },
-                backgroundImage: `url(${active.image})`,
+                height: active.image ? { xs: 420, md: 560 } : 64,
+                backgroundImage: active.image ? `url(${active.image})` : "none",
                 backgroundSize: "cover",
                 backgroundPosition: "center",
               }}

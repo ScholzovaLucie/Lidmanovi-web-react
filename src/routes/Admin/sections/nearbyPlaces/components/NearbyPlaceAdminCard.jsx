@@ -4,7 +4,7 @@ import { usePhotoSequence } from "../../../../../hooks/usePhotoSequence.js";
 import { AppCardCustomizable } from "../../../../../components/containers/AppCard";
 
 export default function NearbyPlaceAdminCard({ place, onEdit, onDelete }) {
-  const { urls } = usePhotoSequence(`nearby-place-${place.id}`, [], {
+  const { urls } = usePhotoSequence(`nearby-place-${place.id}`, {
     skip: place.media_type !== "image",
   });
   const thumbnailUrl = urls[0];
@@ -37,14 +37,22 @@ export default function NearbyPlaceAdminCard({ place, onEdit, onDelete }) {
           <IconButton
             size="small"
             onClick={() => onEdit(place)}
-            sx={{ bgcolor: "rgba(255,255,255,0.9)", color: "primary.main", "&:hover": { bgcolor: "rgba(255,255,255,1)" } }}
+            sx={{
+              bgcolor: "rgba(255,255,255,0.9)",
+              color: "primary.main",
+              "&:hover": { bgcolor: "rgba(255,255,255,1)" },
+            }}
           >
             <Edit fontSize="small" />
           </IconButton>
           <IconButton
             size="small"
             onClick={() => onDelete(place.id)}
-            sx={{ bgcolor: "rgba(255,255,255,0.9)", color: "error.main", "&:hover": { bgcolor: "rgba(255,255,255,1)" } }}
+            sx={{
+              bgcolor: "rgba(255,255,255,0.9)",
+              color: "error.main",
+              "&:hover": { bgcolor: "rgba(255,255,255,1)" },
+            }}
           >
             <Delete fontSize="small" />
           </IconButton>

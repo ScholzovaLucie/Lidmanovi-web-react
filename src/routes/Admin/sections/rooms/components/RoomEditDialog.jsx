@@ -67,10 +67,9 @@ export default function RoomEditDialog({
     { skip: !photoLocation },
   );
   const photoPlacements = photoData?.results || [];
-  const currentPhotoUrl =
-    resolveMediaUrl(
-      photoPlacements[0]?.photo?.variants?.card || photoPlacements[0]?.photo?.url,
-    ) || `${import.meta.env.BASE_URL}ubytovani/ubytovani1.webp`;
+  const currentPhotoUrl = resolveMediaUrl(
+    photoPlacements[0]?.photo?.variants?.card || photoPlacements[0]?.photo?.url,
+  );
   const pendingPhotoUrl =
     pendingPhoto?.type === "upload"
       ? pendingPhoto.previewUrl
@@ -98,42 +97,42 @@ export default function RoomEditDialog({
   const initializeI18nData = () => {
     const nameI18n = formData.name_i18n || {};
     const descriptionI18n = formData.description_i18n || {};
-    
+
     // Inicializace všech jazyků, pokud neexistují
-    languages.forEach(lang => {
+    languages.forEach((lang) => {
       if (!nameI18n[lang.code]) {
-        nameI18n[lang.code] = lang.code === 'cs' ? (formData.name || '') : '';
+        nameI18n[lang.code] = lang.code === "cs" ? formData.name || "" : "";
       }
       if (!descriptionI18n[lang.code]) {
-        descriptionI18n[lang.code] = lang.code === 'cs' ? (formData.description || '') : '';
+        descriptionI18n[lang.code] = lang.code === "cs" ? formData.description || "" : "";
       }
     });
-    
+
     return { nameI18n, descriptionI18n };
   };
 
   // Aktualizace hodnot pro konkrétní jazyk
   const updateLanguageData = (languageCode, field, value) => {
     const { nameI18n, descriptionI18n } = initializeI18nData();
-    
+
     const updatedFormData = { ...formData };
 
-    if (field === 'name') {
+    if (field === "name") {
       updatedFormData.name_i18n = {
         ...nameI18n,
-        [languageCode]: value
+        [languageCode]: value,
       };
       // Pokud je to čeština, aktualizujeme i hlavní pole name
-      if (languageCode === 'cs') {
+      if (languageCode === "cs") {
         updatedFormData.name = value;
       }
-    } else if (field === 'description') {
+    } else if (field === "description") {
       updatedFormData.description_i18n = {
         ...descriptionI18n,
-        [languageCode]: value
+        [languageCode]: value,
       };
       // Pokud je to čeština, aktualizujeme i hlavní pole description
-      if (languageCode === 'cs') {
+      if (languageCode === "cs") {
         updatedFormData.description = value;
       }
     }
@@ -144,12 +143,12 @@ export default function RoomEditDialog({
   // Získání hodnoty pro konkrétní jazyk a pole
   const getLanguageValue = (languageCode, field) => {
     const { nameI18n, descriptionI18n } = initializeI18nData();
-    if (field === 'name') {
-      return nameI18n[languageCode] || '';
-    } else if (field === 'description') {
-      return descriptionI18n[languageCode] || '';
+    if (field === "name") {
+      return nameI18n[languageCode] || "";
+    } else if (field === "description") {
+      return descriptionI18n[languageCode] || "";
     }
-    return '';
+    return "";
   };
 
   const handleTabChange = (event, newValue) => {
@@ -159,8 +158,7 @@ export default function RoomEditDialog({
   const handlePhotoSelection = (selection) => {
     setPendingPhoto({
       ...selection,
-      previewUrl:
-        selection.type === "upload" ? URL.createObjectURL(selection.file) : undefined,
+      previewUrl: selection.type === "upload" ? URL.createObjectURL(selection.file) : undefined,
     });
   };
 
@@ -179,18 +177,18 @@ export default function RoomEditDialog({
           </Typography>
 
           {/* Jazykové taby */}
-          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-            <Tabs 
-              value={activeTab} 
-              onChange={handleTabChange} 
+          <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+            <Tabs
+              value={activeTab}
+              onChange={handleTabChange}
               aria-label="language tabs"
               variant="scrollable"
               scrollButtons="auto"
             >
               {languages.map((lang, index) => (
-                <Tab 
-                  key={lang.code} 
-                  label={lang.label} 
+                <Tab
+                  key={lang.code}
+                  label={lang.label}
                   id={`language-tab-${index}`}
                   aria-controls={`language-tabpanel-${index}`}
                 />
@@ -204,22 +202,22 @@ export default function RoomEditDialog({
               <Stack spacing={2}>
                 <TextField
                   label={`Název pokoje (${lang.label})`}
-                  value={getLanguageValue(lang.code, 'name')}
-                  onChange={(e) => updateLanguageData(lang.code, 'name', e.target.value)}
+                  value={getLanguageValue(lang.code, "name")}
+                  onChange={(e) => updateLanguageData(lang.code, "name", e.target.value)}
                   fullWidth
-                  required={lang.code === 'cs'}
-                  placeholder={lang.code !== 'cs' ? 'Překlad názvu pokoje' : ''}
+                  required={lang.code === "cs"}
+                  placeholder={lang.code !== "cs" ? "Překlad názvu pokoje" : ""}
                 />
 
                 <TextField
                   label={`Popis pokoje (${lang.label})`}
-                  value={getLanguageValue(lang.code, 'description')}
-                  onChange={(e) => updateLanguageData(lang.code, 'description', e.target.value)}
+                  value={getLanguageValue(lang.code, "description")}
+                  onChange={(e) => updateLanguageData(lang.code, "description", e.target.value)}
                   fullWidth
                   multiline
                   rows={3}
-                  required={lang.code === 'cs'}
-                  placeholder={lang.code !== 'cs' ? 'Překlad popisu pokoje' : ''}
+                  required={lang.code === "cs"}
+                  placeholder={lang.code !== "cs" ? "Překlad popisu pokoje" : ""}
                 />
               </Stack>
             </TabPanel>
@@ -245,11 +243,7 @@ export default function RoomEditDialog({
                   borderColor: "divider",
                 }}
               />
-              <Button
-                variant="outlined"
-                startIcon={<Edit />}
-                onClick={() => setPhotoDialogOpen(true)}
-              >
+              <Button variant="outlined" startIcon={<Edit />} onClick={() => setPhotoDialogOpen(true)}>
                 Změnit fotku
               </Button>
             </Stack>
@@ -270,11 +264,7 @@ export default function RoomEditDialog({
                   }}
                 />
               )}
-              <Button
-                variant="outlined"
-                startIcon={<Edit />}
-                onClick={() => setPhotoDialogOpen(true)}
-              >
+              <Button variant="outlined" startIcon={<Edit />} onClick={() => setPhotoDialogOpen(true)}>
                 {pendingPhoto ? "Změnit fotku" : "Vybrat fotku"}
               </Button>
             </Stack>
@@ -308,17 +298,13 @@ export default function RoomEditDialog({
               <TextField
                 label="Cena za dospělého"
                 value={formData.price_for_adult}
-                onChange={(e) =>
-                  setFormData({ ...formData, price_for_adult: e.target.value })
-                }
+                onChange={(e) => setFormData({ ...formData, price_for_adult: e.target.value })}
                 fullWidth
                 type="number"
                 required
                 slotProps={{
                   input: {
-                    endAdornment: (
-                      <InputAdornment position="end">Kč</InputAdornment>
-                    ),
+                    endAdornment: <InputAdornment position="end">Kč</InputAdornment>,
                   },
                 }}
               />
@@ -338,9 +324,7 @@ export default function RoomEditDialog({
                 required
                 slotProps={{
                   input: {
-                    endAdornment: (
-                      <InputAdornment position="end">Kč</InputAdornment>
-                    ),
+                    endAdornment: <InputAdornment position="end">Kč</InputAdornment>,
                   },
                 }}
               />
@@ -361,9 +345,7 @@ export default function RoomEditDialog({
             control={
               <Switch
                 checked={!!formData.is_active}
-                onChange={(e) =>
-                  setFormData({ ...formData, is_active: e.target.checked })
-                }
+                onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                 color="success"
               />
             }
@@ -381,18 +363,14 @@ export default function RoomEditDialog({
           startIcon={<Save />}
           disabled={
             isUpdating ||
-            getLanguageValue('cs', 'name').trim() === '' ||
-            getLanguageValue('cs', 'description').trim() === '' ||
+            getLanguageValue("cs", "name").trim() === "" ||
+            getLanguageValue("cs", "description").trim() === "" ||
             !isFilledNumber(formData.capacity, { min: 1 }) ||
             !isFilledNumber(formData.price_for_adult) ||
             !isFilledNumber(formData.price_for_children)
           }
         >
-          {isUpdating
-            ? "Ukládání..."
-            : editingRoom
-              ? "Uložit změny"
-              : "Přidat pokoj"}
+          {isUpdating ? "Ukládání..." : editingRoom ? "Uložit změny" : "Přidat pokoj"}
         </Button>
       </DialogActions>
 
@@ -403,11 +381,7 @@ export default function RoomEditDialog({
           location={photoLocation}
           existingPlacements={photoPlacements}
           singlePhoto
-          onPhotoSelection={
-            editingRoom
-              ? undefined
-              : handlePhotoSelection
-          }
+          onPhotoSelection={editingRoom ? undefined : handlePhotoSelection}
         />
       )}
     </Dialog>
