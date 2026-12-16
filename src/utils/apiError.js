@@ -21,6 +21,9 @@ function flattenErrors(data, path = []) {
 }
 
 export function getApiErrorMessages(err, fallback) {
+  if ((err?.originalStatus ?? err?.status) === 413) {
+    return ["Soubor je pro server příliš velký. Zmenšete ho a zkuste to znovu."];
+  }
   const messages = flattenErrors(err?.data);
   return messages.length ? messages : [fallback];
 }

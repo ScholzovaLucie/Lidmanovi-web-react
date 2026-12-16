@@ -1,9 +1,14 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithReauth } from "../constants";
+import { optimizePhoto } from "../../utils/optimizePhoto.js";
+import { baseQuery, baseQueryWithReauth } from "../constants";
 
 export const galleryApi = createApi({
   reducerPath: "galleryApi",
-  baseQuery: baseQueryWithReauth,
+  // Public lists must work even when a saved editor token has expired.
+  baseQuery: (args, api, options) =>
+    api.type === "query"
+      ? baseQuery(args, api, options)
+      : baseQueryWithReauth(args, api, options),
   tagTypes: ["Photo", "PhotoPlacement"],
   endpoints: (builder) => ({
     // GET /editorial_system/photos/ - plochá knihovna všech nahraných fotek
@@ -44,20 +49,24 @@ export const galleryApi = createApi({
 
     // POST /editorial_system/photos/ - nahrání jedné nebo více fotek (multipart/form-data)
     uploadPhotos: builder.mutation({
-      query: ({ category, files, altTextI18n }) => {
+      async queryFn({ category, files, altTextI18n }, api, _options, send) {
         const formData = new FormData();
         formData.append("category", category);
-        files.forEach((file) => formData.append("images", file));
+        // Decode one original at a time to bound memory use on phones.
+        for (const file of files) {
+          if (api.signal.aborted) return { error: { status: "CUSTOM_ERROR", error: "Aborted" } };
+          formData.append("images", await optimizePhoto(file));
+        }
         if (altTextI18n && Object.values(altTextI18n).some((v) => v?.trim())) {
           formData.append("alt_text_i18n", JSON.stringify(altTextI18n));
         }
-        return {
+        return send({
           url: "/editorial_system/photos/",
           method: "POST",
           body: formData,
-        };
+        });
       },
-      invalidatesTags: ["Photo"],
+      invalidatesTags: (result, error) => error ? [] : ["Photo"],
     }),
 
     // PATCH /editorial_system/photos/{id}/ - úprava alt textu existující fotky
